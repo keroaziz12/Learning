@@ -11,19 +11,6 @@
       id: "u1",
       title: "مشروع المرحلة: تصميم متجر إلكتروني",
       brief: "صمّم الكيانات الأساسية لمتجر إلكتروني بسيط. اكتب أسماء الجداول، الأعمدة، المفاتيح، ونوع العلاقات بينها.",
-      starter: `customers(id, name, email, city)
-orders(id, customer_id, order_date, total)
-products(id, name, price, stock, category_id)
-categories(id, name)
-order_details(id, order_id, product_id, quantity, unit_price)
-
-customers 1:N orders
-orders M:N products عبر order_details
-products 1:N order_details
-categories 1:N products
-
-Primary Key: id في كل جدول
-Foreign Key: customer_id, product_id, order_id, category_id`,
       requirements: [
         "جداول customers و orders و products و order_details",
         "جدول categories",
@@ -48,18 +35,6 @@ Foreign Key: customer_id, product_id, order_id, category_id`,
       id: "u2",
       title: "مشروع المرحلة: ERD وتحويل العلاقات",
       brief: "ارسم ERD لنظام مكتبة أو متجر. حدد الكيانات، الخصائص، Candidate Key، Primary Key، Foreign Key، وحوّل 1:1 و1:N وM:N.",
-      starter: `الكيانات: customers, orders, products, order_details, categories
-الخصائص: id, name, email, price, quantity, order_date
-Candidate Key: email
-Composite Key: (order_id, product_id)
-Primary Key / Foreign Key
-
-customers 1:N orders
-orders M:N products through order_details
-M:N → اضافة جدول وصل + FK للطرفين
-1:N → FK في جانب N
-1:1 → FK unique أو shared PK
-Referential Integrity`,
       requirements: [
         "ERD مع الكيانات والخصائص",
         "Candidate Key و Primary Key",
@@ -87,22 +62,6 @@ Referential Integrity`,
       id: "u3",
       title: "مشروع المرحلة: اختيار أنواع البيانات",
       brief: "صمّم أعمدة لجدول customers و orders و products واختر أنواع SQL Server المناسبة بدل الأنواع الغالطة.",
-      starter: `customers.id INT
-customers.name NVARCHAR(100)
-customers.email NVARCHAR(255)
-customers.phone VARCHAR(20)
-customers.is_deleted BIT
-
-orders.id INT
-orders.order_date DATE
-orders.total DECIMAL(10,2)
-orders.status NVARCHAR(30)
-
-products.id INT
-products.name NVARCHAR(100)
-products.price DECIMAL(10,2)
-products.stock SMALLINT
-products.description NVARCHAR(500)`,
       requirements: [
         "INT للمعرفات",
         "DECIMAL للأسعار والمبالغ",
@@ -126,25 +85,6 @@ products.description NVARCHAR(500)`,
       id: "u4",
       title: "مشروع المرحلة: CRUD و DDL على products",
       brief: "اكتب سكربت SQL Server ينشئ جدول products، يضيف سجل، يعدّل price لسجل محدد، يحذف بشرط، ويغيّر الهيكل بـ ALTER TABLE.",
-      starter: `CREATE TABLE products (
-    id INT IDENTITY(1,1) PRIMARY KEY,
-    name NVARCHAR(100) NOT NULL,
-    price DECIMAL(10,2) NOT NULL,
-    stock SMALLINT DEFAULT 0
-);
-
-INSERT INTO products (name, price, stock)
-VALUES (N'Laptop Pro', 1200, 15);
-
-UPDATE products
-SET price = price * 1.1
-WHERE id = 1;
-
-DELETE FROM products
-WHERE id = 1;
-
-ALTER TABLE products
-ADD description NVARCHAR(200);`,
       requirements: [
         "CREATE TABLE",
         "INSERT INTO",
@@ -167,7 +107,6 @@ ADD description NVARCHAR(200);`,
       id: "u5",
       title: "مشروع المرحلة: استعلام المنتجات النشطة",
       brief: "اكتب query يعرض name و price من products للمنتجات النشطة is_active = 1 والسعر أكبر من 100، ويرتب السعر تنازليًا.",
-      starter: "SELECT name, price\nFROM products\nWHERE is_active = 1 AND price > 100\nORDER BY price DESC;",
       requirements: [
         "اختيار name و price",
         "FROM products",
@@ -184,15 +123,6 @@ ADD description NVARCHAR(200);`,
       id: "u6",
       title: "مشروع المرحلة: تقرير JOIN للأوردرات",
       brief: "اكتب query يعرض customer_name و order_id و product_name و quantity، ويربط customers + orders + order_details + products، ويرتب بـ order_id ثم product_name.",
-      starter: `SELECT c.name AS customer_name,
-       o.id AS order_id,
-       p.name AS product_name,
-       od.quantity AS quantity
-FROM customers AS c
-INNER JOIN orders AS o ON o.customer_id = c.id
-INNER JOIN order_details AS od ON od.order_id = o.id
-INNER JOIN products AS p ON p.id = od.product_id
-ORDER BY o.id, p.name;`,
       requirements: [
         "JOIN جدولين أو أكثر",
         "ON شرط ربط صحيح",
@@ -209,32 +139,6 @@ ORDER BY o.id, p.name;`,
       id: "u7",
       title: "مشروع المرحلة: دوال، Stored Procedure، Set Operators",
       brief: "سلّم تقريرًا متكاملًا: Stored Procedure يستقبل @CategoryID، query يستخدم دوال، CTE، و UNION + INTERSECT + EXCEPT على مجموعات نتائج.",
-      starter: `CREATE PROCEDURE GetCategoryReport
-    @CategoryID INT
-AS
-BEGIN
-    WITH ActiveProducts AS (
-        SELECT id, name, price
-        FROM products
-        WHERE category_id = @CategoryID
-    )
-    SELECT name FROM ActiveProducts
-    UNION
-    SELECT name FROM products WHERE price > 100;
-
-    SELECT UPPER(name) AS name_upper, LEN(name) AS name_len
-    FROM products;
-
-    SELECT id FROM products
-    INTERSECT
-    SELECT product_id FROM order_details;
-
-    SELECT id FROM products
-    EXCEPT
-    SELECT product_id FROM order_details;
-END;
-
-EXEC GetCategoryReport @CategoryID = 1;`,
       requirements: [
         "CREATE PROCEDURE + EXEC",
         "Parameter @CategoryID",
@@ -260,22 +164,6 @@ EXEC GetCategoryReport @CategoryID = 1;`,
       id: "u8",
       title: "المشروع النهائي: Soft Delete + مراجعة",
       brief: "في مشروع المتجر، طبّق Soft Delete على customers عند الحذف، وعدّل القراءة لتعرض العملاء غير المحذوفين، واعمل query نهائية تعرض بيانات العملاء.",
-      starter: `ALTER TABLE customers ADD is_deleted BIT NOT NULL DEFAULT 0;
-
--- بدل DELETE FROM customers WHERE id = 4;
-UPDATE customers
-SET is_deleted = 1
-WHERE id = 4;
-
--- لو عايز ترجع العميل:
-UPDATE customers
-SET is_deleted = 0
-WHERE id = 4;
-
-SELECT id, name, city
-FROM customers
-WHERE is_deleted = 0
-ORDER BY id;`,
       requirements: [
         "Soft Delete بعمود is_deleted",
         "UPDATE بدل DELETE نهائي",

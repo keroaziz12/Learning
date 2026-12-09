@@ -907,7 +907,6 @@
     const prog = progressForUnit(unit.id);
     const assessmentTitle = project ? project.title : "مشروع المرحلة";
     const brief = project ? project.brief : "سلّم المشروع.";
-    const starter = project ? project.starter : "";
     const requirements = project ? (project.requirements || []) : [];
     const savedChecks = Array.isArray(prog.projectChecks) ? prog.projectChecks : [];
     const checks = savedChecks.length ? savedChecks : requirements.map(function (r) { return { label: r, ok: false, pending: true }; });
@@ -930,12 +929,11 @@
           '<aside class="assessment-side">' +
             "<h2>متطلبات المشروع</h2>" +
             '<ul class="check-list">' + requirements.map(function (r) { return "<li><span>○</span>" + esc(r) + "</li>"; }).join("") + "</ul>" +
-            (starter ? '<button type="button" class="btn ghost small" id="project-insert-starter">حط قالب مبدئي</button>' : "") +
           "</aside>" +
 
           '<section class="assessment-main">' +
             '<label class="assessment-label" for="unit-project-input">حل المشروع</label>' +
-            '<textarea id="unit-project-input" spellcheck="false" dir="auto" placeholder="اكتب SQL / ERD / شرح التصميم هنا…">' + esc(prog.projectSubmission || starter) + "</textarea>" +
+            '<textarea id="unit-project-input" spellcheck="false" dir="auto" placeholder="اكتب SQL / ERD / شرح التصميم هنا…">' + esc(prog.projectSubmission || "") + "</textarea>" +
             (project && project.mode === "sql" ? '<div class="project-tip">التحقق التلقائي هيشغّل الـ query على قاعدة المتجر التجريبية ويقارن النتيجة.</div>' : '<div class="project-tip">التحقق التلقائي هيفحص العناصر المطلوبة، والتصحيح التفصيلي بيبقى واضح لك.</div>') +
             '<div class="assessment-actions">' +
               '<button type="button" class="btn primary" id="unit-project-submit">فحص المشروع وسلّمه</button>' +
@@ -958,8 +956,6 @@
       "</div>";
 
     const ta = document.getElementById("unit-project-input");
-    const insertBtn = document.getElementById("project-insert-starter");
-    if (insertBtn && ta) insertBtn.addEventListener("click", function () { ta.value = starter; ta.focus(); });
     const submitBtn = document.getElementById("unit-project-submit");
     if (submitBtn) submitBtn.addEventListener("click", function () {
       const value = ta ? ta.value : "";
@@ -1557,7 +1553,7 @@
     const emailFormStatus = document.getElementById("emailFormStatus");
     const emailFallbackLink = document.getElementById("emailFallbackLink");
 
-    // EmailJS public key is intentionally not hard-coded. Provide window.EMAILJS_PUBLIC_KEY if needed.
+    // EmailJS public key is loaded from window.EMAILJS_PUBLIC_KEY in index.html.
     if (window.emailjs && typeof window.emailjs.init === "function") {
       const publicKey = window.EMAILJS_PUBLIC_KEY || window.EMAILJS_PUBLIC_USER_ID || "";
       if (publicKey && !window.__sqlquestEmailJsInitialized) {

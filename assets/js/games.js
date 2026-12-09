@@ -278,13 +278,15 @@
     return wrap;
   }
 
-  function topHTML(def, best) {
+  function topHTML(def, best, score, streak) {
+    const currentScore = score || 0;
+    const currentStreak = streak || 0;
     return '<div class="game-top">' +
       '<div class="gt-title"><span class="g-ico">' + def.ico + '</span><div><h1>' + def.title + '</h1><p>' + def.tag + '</p></div></div>' +
       '<div class="game-score-row">' +
-        '<div class="score-box"><b id="g-score">0</b><span>النقاط</span></div>' +
-        '<div class="score-box best"><b>' + best + '</b><span>الأفضل</span></div>' +
-        '<div class="score-box streak"><b id="g-streak">0</b><span>متتالية</span></div>' +
+        '<div class="score-box"><b id="g-score">' + currentScore + '</b><span>النقاط</span></div>' +
+        '<div class="score-box best"><b>' + (best || 0) + '</b><span>الأفضل</span></div>' +
+        '<div class="score-box streak"><b id="g-streak">' + currentStreak + '</b><span>متتالية</span></div>' +
       '</div>' +
     '</div>';
   }
@@ -344,7 +346,7 @@
       pool = shuffle(tokens.concat(extras));
       placed = [];
 
-      wrap.innerHTML = topHTML(def, best) +
+      wrap.innerHTML = topHTML(def, best, score, streak) +
         '<div class="game-panel">' +
           '<div class="game-prompt">' + r.prompt + '</div>' +
           '<div class="game-sub">اضغط على القطع بالترتيب لتكوين الاستعلام.</div>' +
@@ -361,8 +363,7 @@
 
       wrap.querySelector("#g-clear").addEventListener("click", function () {
         if (answered) return;
-        placed.concat(pool).forEach(function (t) { pool.push(t); });
-        pool = shuffle(pool);
+        pool = shuffle(placed.concat(pool));
         placed = [];
         paint();
       });
@@ -434,11 +435,10 @@
     }
 
     function finish() {
-      const prev = api.best(def.id);
       const res = api.submit(def.id, score);
       best = res.best;
       const msg = score === BUILDER.length * 10 ? "كل الجولات صح! أنت باني استعلامات محترف." : "جرّب تاني وحاول تكسر رقمك.";
-      wrap.innerHTML = endHTML(def, score, prev, res.xp, msg);
+      wrap.innerHTML = endHTML(def, score, res.best, res.xp, msg);
       bindAgain(wrap, start);
     }
 
@@ -473,7 +473,7 @@
       const mixed = shuffle(opts);
       let answered = false;
 
-      wrap.innerHTML = topHTML(def, best) +
+      wrap.innerHTML = topHTML(def, best, score, streak) +
         '<div class="game-panel">' +
           '<div class="scenario-card"><div class="sc-tag">' + tagIco + " " + tagLabel + ' · ' + (round + 1) + "/" + ROUNDS.length + '</div>' +
             '<h3>' + raw.scenario + '</h3></div>' +
@@ -512,11 +512,10 @@
     }
 
     function finish() {
-      const prev = api.best(def.id);
       const res = api.submit(def.id, score);
       best = res.best;
       const msg = score === ROUNDS.length * 10 ? "إجابات كاملة! ممتاز." : "كل جولة بتثبت المعلومة أكتر. جرّب تاني.";
-      wrap.innerHTML = endHTML(def, score, prev, res.xp, msg);
+      wrap.innerHTML = endHTML(def, score, res.best, res.xp, msg);
       bindAgain(wrap, start);
     }
 
@@ -542,7 +541,7 @@
       const mixed = shuffle(opts);
       let answered = false;
 
-      wrap.innerHTML = topHTML(def, best) +
+      wrap.innerHTML = topHTML(def, best, score, streak) +
         '<div class="game-panel">' +
           '<div class="game-prompt">' + r.title + '</div>' +
           '<div class="game-sub">فيه خطأ في الاستعلام ده — إيه التصحيح؟</div>' +
@@ -577,11 +576,10 @@
     }
 
     function finish() {
-      const prev = api.best(def.id);
       const res = api.submit(def.id, score);
       best = res.best;
       const msg = score === ROUNDS.length * 10 ? "مفيش بَج escap منك! 🐞🚫" : "لاحظت الأخطاء الشائعة — ده أهم من الحفظ.";
-      wrap.innerHTML = endHTML(def, score, prev, res.xp, msg);
+      wrap.innerHTML = endHTML(def, score, res.best, res.xp, msg);
       bindAgain(wrap, start);
     }
 
@@ -677,7 +675,7 @@
       if (round >= JOIN_ROUNDS.length) return finish();
       if (attempts === 0) solved = false;
       const r = JOIN_ROUNDS[round];
-      wrap.innerHTML = topHTML(def, best) +
+      wrap.innerHTML = topHTML(def, best, score, streak) +
         '<div class="game-panel">' +
           '<div class="game-prompt">' + r.prompt + '</div>' +
           '<div class="game-sub">جرّب أنواع JOIN المختلفة وشوف النتيجة — وبعدها اختار الصح.</div>' +
@@ -737,11 +735,10 @@
     }
 
     function finish() {
-      const prev = api.best(def.id);
       const res = api.submit(def.id, score);
       best = res.best;
       const msg = "فهمت الفرق بين INNER وLEFT وRIGHT وFULL — ده أهم درس في الـ JOINs.";
-      wrap.innerHTML = endHTML(def, score, prev, res.xp, msg);
+      wrap.innerHTML = endHTML(def, score, res.best, res.xp, msg);
       bindAgain(wrap, start);
     }
 
