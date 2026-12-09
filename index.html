@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content=التعلم ذاتيه" />
+  <meta name="theme-color" id="theme-color" content="#060a15" />
+  <title>Learning — رحلة تعلّم </title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗄️</text></svg>" />
+</head>
+<body>
+  <div class="bg-orbs" aria-hidden="true"><span></span><span></span><span></span></div>
+
+  <div id="app">
+    <aside id="sidebar" class="sidebar" aria-label="القائمة الرئيسية">
+      <a class="brand" href="#/" aria-label="SQL Quest">
+        <span class="brand-mark">SQ</span>
+        <span class="brand-text">
+          <strong>SQL Quest</strong>
+          <small>رحلة قواعد البيانات</small>
+        </span>
+      </a>
+
+      <nav class="nav" id="main-nav">
+        <div class="nav-group-label">الرحلة</div>
+        <a class="nav-link" data-route="home" href="#/"><span class="nav-ico">🏠</span> الرئيسية</a>
+        <a class="nav-link" data-route="choose" href="#/choose"><span class="nav-ico">🎓</span> اختيار المادة</a>
+        <div id="unit-nav" class="unit-nav"></div>
+
+        <div class="nav-group-label">تطبّق والعب</div>
+        <a class="nav-link" data-route="playground" href="#/playground"><span class="nav-ico">🧪</span> مختبر SQL</a>
+        <a class="nav-link" data-route="games" href="#/games"><span class="nav-ico">🎮</span> الألعاب</a>
+        <a class="nav-link" data-route="exam" href="#/exam"><span class="nav-ico">🏆</span> الامتحان الشامل</a>
+        <a class="nav-link" data-route="glossary" href="#/glossary"><span class="nav-ico">📚</span> قاموس المصطلحات</a>
+        <a class="nav-link" data-route="contact" href="#/contact"><span class="nav-ico">✉️</span> صفحة التواصل</a>
+
+        <div class="nav-group-label">حسابي</div>
+        <a class="nav-link" data-route="profile" href="#/profile"><span class="nav-ico">👤</span> ملفي الشخصي</a>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="level-row">
+          <span class="level-badge" id="level-badge">Lv 1</span>
+          <span class="level-xp" id="level-xp">0 XP</span>
+        </div>
+        <div class="xp-track"><i id="xp-bar"></i></div>
+        <div class="side-progress" id="side-progress">0 من 0 درس</div>
+      </div>
+    </aside>
+
+    <div class="app-main">
+      <header class="topbar">
+        <button class="icon-btn menu-btn" id="menu-btn" aria-label="القائمة">☰</button>
+        <div class="topbar-title" id="topbar-title">الرئيسية</div>
+        <div class="topbar-actions">
+          <button class="user-btn" id="user-btn" title="ملفي الشخصي" aria-label="ملفي الشخصي">
+            <span class="user-avatar" id="user-avatar">ز</span>
+            <span class="user-name" id="user-name">زائر</span>
+          </button>
+          <button class="xp-pill" id="xp-pill" title="نقاط الخبرة"><span>⚡</span> <b id="xp-pill-value">0</b> XP</button>
+          <button class="icon-btn" id="theme-btn" title="تبديل المظهر" aria-label="تبديل المظهر">🌙</button>
+        </div>
+      </header>
+
+      <main id="view" class="view" tabindex="-1"></main>
+
+      <footer class="site-footer" id="site-footer" aria-label="تواصل ومعلومات الموقع">
+        <div class="footer-inner">
+          <div class="footer-contacts" aria-label="طرق التواصل">
+            <a class="footer-link" href="mailto:kerilesaziz12@gmail.com" dir="ltr">kerilesaziz12@gmail.com</a>
+            <a class="footer-link footer-icon-link footer-whatsapp" href="https://wa.me/201288738812" target="_blank" rel="noopener noreferrer" aria-label="التواصل عبر واتساب" title="التواصل عبر واتساب">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+                <path d="M20 11.6a8 8 0 0 1-11.8 7L4 20l1.4-4.1A8 8 0 1 1 20 11.6Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+                <path d="M9 8.5c.2-.5.5-.5.8-.5h.5l.8 1.9c.1.2 0 .4-.1.6l-.5.6c.7 1.3 1.5 2.1 2.8 2.8l.6-.5c.2-.2.4-.2.6-.1l1.9.8v.5c0 .3 0 .6-.5.8-.5.3-1.2.3-1.7.1-2.5-.8-5.7-4-6.5-6.5-.2-.5-.2-1.2.1-1.7Z" fill="currentColor" />
+              </svg>
+            </a>
+          </div>
+
+          <div class="footer-center">Created by keroles aziz@2026</div>
+
+          <a class="footer-contact-link" id="footer-contact-link" href="#/contact" aria-label="صفحة التواصل" title="صفحة التواصل">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="8" r="3.2" stroke="currentColor" stroke-width="1.7" />
+              <path d="M5.5 20v-1.3a6.5 6.5 0 0 1 13 0V20h-13Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+              <path d="M5.2 12v-1a6.8 6.8 0 0 1 13.6 0v1M5.2 11.5h1.7v4H6a.8.8 0 0 1-.8-.8v-3.2Zm13.6 0h-1.7v4h.9a.8.8 0 0 0 .8-.8v-3.2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+            </svg>
+          </a>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="auth-root"></div>
+  <div id="modal-root"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js" defer></script>
+  <script>
+    window.EMAILJS_PUBLIC_KEY = "IZG6gUVaufWZ5a6ll";
+  </script>
+  <script src="assets/js/content.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/assessments.js"></script>
+  <script src="assets/js/extra-lessons.js"></script>
+  <script src="assets/js/sql-engine.js"></script>
+  <script src="assets/js/games.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

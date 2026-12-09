@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" role="img" aria-label="Database normalization steps">
+  <rect width="900" height="430" rx="28" fill="#f8fafc"/>
+  <style>.t{font-family:Cairo,Segoe UI,Tahoma,sans-serif;fill:#0f172a;font-weight:800}.s{font-family:Cairo,Segoe UI,Tahoma,sans-serif;fill:#475569;font-size:15px}.line{stroke:#8b5cf6;stroke-width:2;fill:none;marker-end:url(#a)}</style>
+  <defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#8b5cf6"/></marker></defs>
+  <text x="450" y="42" text-anchor="middle" class="t" font-size="26">Normalization Steps</text>
+  <rect x="35" y="105" width="170" height="120" rx="18" fill="#fee2e2" stroke="#fb7185" stroke-width="2"/><text x="120" y="143" text-anchor="middle" class="t">0NF</text><text x="120" y="170" text-anchor="middle" class="s">Repeating groups</text><text x="120" y="193" text-anchor="middle" class="s">Duplicated rows</text>
+  <rect x="255" y="105" width="170" height="120" rx="18" fill="#fff7ed" stroke="#f97316" stroke-width="2"/><text x="340" y="143" text-anchor="middle" class="t">1NF</text><text x="340" y="170" text-anchor="middle" class="s">Atomic values</text><text x="340" y="193" text-anchor="middle" class="s">No repetition</text>
+  <rect x="475" y="105" width="170" height="120" rx="18" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/><text x="560" y="143" text-anchor="middle" class="t">2NF</text><text x="560" y="170" text-anchor="middle" class="s">No partial</text><text x="560" y="193" text-anchor="middle" class="s">dependency</text>
+  <rect x="695" y="105" width="170" height="120" rx="18" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/><text x="780" y="143" text-anchor="middle" class="t">3NF</text><text x="780" y="170" text-anchor="middle" class="s">No transitive</text><text x="780" y="193" text-anchor="middle" class="s">dependency</text>
+  <path class="line" d="M205 165 H253"/><path class="line" d="M425 165 H473"/><path class="line" d="M645 165 H693"/>
+  <rect x="90" y="278" width="240" height="92" rx="18" fill="#f1f5f9" stroke="#94a3b8"/><text x="210" y="312" text-anchor="middle" class="t">Anomalies</text><text x="210" y="339" text-anchor="middle" class="s">Insertion · Deletion · Modification</text>
+  <rect x="370" y="278" width="240" height="92" rx="18" fill="#f1f5f9" stroke="#94a3b8"/><text x="490" y="312" text-anchor="middle" class="t">Functional Dependency</text><text x="490" y="339" text-anchor="middle" class="s">A → B · Candidate Key</text>
+  <rect x="650" y="278" width="240" height="92" rx="18" fill="#f1f5f9" stroke="#94a3b8"/><text x="770" y="312" text-anchor="middle" class="t">Smaller Tables</text><text x="770" y="339" text-anchor="middle" class="s">Minimal duplication · Integrity</text>
+</svg>

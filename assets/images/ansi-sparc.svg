@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" role="img" aria-label="ANSI SPARC three-level architecture">
+  <rect width="900" height="430" rx="28" fill="#f8fafc"/>
+  <style>
+    .t{font-family:Cairo,Segoe UI,Tahoma,sans-serif;fill:#0f172a;font-weight:800}.s{font-family:Cairo,Segoe UI,Tahoma,sans-serif;fill:#475569;font-size:16px}.box{stroke-width:2}.line{stroke:#8b5cf6;stroke-width:2;fill:none;marker-end:url(#arrow)}
+  </style>
+  <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#8b5cf6"/></marker></defs>
+  <text x="450" y="42" text-anchor="middle" class="t" font-size="26">ANSI-SPARC Architecture</text>
+  <rect class="box" x="55" y="78" width="220" height="92" rx="18" fill="#ecfdf5" stroke="#10b981"/>
+  <text x="165" y="116" text-anchor="middle" class="t">External Level</text><text x="165" y="143" text-anchor="middle" class="s">User Views / External Schema</text>
+  <rect class="box" x="340" y="78" width="220" height="92" rx="18" fill="#eef2ff" stroke="#6366f1"/>
+  <text x="450" y="116" text-anchor="middle" class="t">Conceptual Level</text><text x="450" y="143" text-anchor="middle" class="s">Global Schema / Entities / Constraints</text>
+  <rect class="box" x="625" y="78" width="220" height="92" rx="18" fill="#fff7ed" stroke="#f97316"/>
+  <text x="735" y="116" text-anchor="middle" class="t">Internal Level</text><text x="735" y="143" text-anchor="middle" class="s">Physical Schema / Storage</text>
+  <rect class="box" x="340" y="222" width="220" height="90" rx="18" fill="#f5f3ff" stroke="#8b5cf6"/>
+  <text x="450" y="256" text-anchor="middle" class="t">DBMS Manager</text><text x="450" y="282" text-anchor="middle" class="s">Query + Transaction + Recovery</text>
+  <rect class="box" x="340" y="342" width="220" height="62" rx="16" fill="#0f172a" stroke="#0f172a"/>
+  <text x="450" y="380" text-anchor="middle" class="t" fill="#fff">Stored DB + Metadata</text>
+  <path class="line" d="M275 124 H338"/><path class="line" d="M560 124 H623"/><path class="line" d="M450 170 V220"/><path class="line" d="M450 312 V340"/>
+  <text x="450" y="197" text-anchor="middle" class="s">Logical / Physical Independence</text>
+</svg>
