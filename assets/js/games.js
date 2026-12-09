@@ -362,10 +362,14 @@
         '</div>';
 
       wrap.querySelector("#g-clear").addEventListener("click", function () {
-        if (answered) return;
         pool = shuffle(placed.concat(pool));
         placed = [];
+        answered = false;
         paint();
+        const fb = wrap.querySelector("#g-fb");
+        if (fb) fb.innerHTML = "";
+        const check = wrap.querySelector("#g-check");
+        if (check) check.disabled = true;
       });
       wrap.querySelector("#g-check").addEventListener("click", check);
       paint();

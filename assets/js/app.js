@@ -1249,6 +1249,8 @@
     });
     document.getElementById("pg-clear").addEventListener("click", function () {
       ta.value = "";
+      out.innerHTML = '<div class="pg-result"><div class="res-empty"><span class="big">💡</span>النتيجة هتظهر هنا. اكتب query جديد واضغط تنفيذ.</div></div>';
+      status.textContent = "تم المسح — جاهز";
       ta.focus();
     });
     document.getElementById("pg-reset").addEventListener("click", function () {
