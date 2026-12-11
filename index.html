@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content=التعلم ذاتيه" />
+  <meta name="description" content="Learning Quest — رحلة تعلم عربية تفاعلية في SQL وPHP" />
   <meta name="theme-color" id="theme-color" content="#060a15" />
   <title>Learning — رحلة تعلّم </title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -17,13 +17,21 @@
 
   <div id="app">
     <aside id="sidebar" class="sidebar" aria-label="القائمة الرئيسية">
-      <a class="brand" href="#/" aria-label="SQL Quest">
-        <span class="brand-mark">SQ</span>
+      <a class="brand" href="#/" aria-label="Learning Quest">
+        <span class="brand-mark" id="brand-mark">SQ</span>
         <span class="brand-text">
-          <strong>SQL Quest</strong>
-          <small>رحلة قواعد البيانات</small>
+          <strong id="brand-name">SQL Quest</strong>
+          <small id="brand-sub">رحلة قواعد البيانات</small>
         </span>
       </a>
+
+      <div class="subject-switch">
+        <label for="subject-select">المادة الحالية</label>
+        <select id="subject-select" aria-label="اختر المادة">
+          <option value="sql">🗄️ SQL — قواعد البيانات</option>
+          <option value="php">🐘 PHP — تطوير الويب</option>
+        </select>
+      </div>
 
       <nav class="nav" id="main-nav">
         <div class="nav-group-label">الرحلة</div>
@@ -32,8 +40,8 @@
         <div id="unit-nav" class="unit-nav"></div>
 
         <div class="nav-group-label">تطبّق والعب</div>
-        <a class="nav-link" data-route="playground" href="#/playground"><span class="nav-ico">🧪</span> مختبر SQL</a>
-        <a class="nav-link" data-route="games" href="#/games"><span class="nav-ico">🎮</span> الألعاب</a>
+        <a class="nav-link" id="nav-playground" data-route="playground" href="#/playground"><span class="nav-ico">🧪</span> مختبر SQL</a>
+        <a class="nav-link" id="nav-games" data-route="games" href="#/games"><span class="nav-ico">🎮</span> الألعاب</a>
         <a class="nav-link" data-route="exam" href="#/exam"><span class="nav-ico">🏆</span> الامتحان الشامل</a>
         <a class="nav-link" data-route="glossary" href="#/glossary"><span class="nav-ico">📚</span> قاموس المصطلحات</a>
         <a class="nav-link" data-route="contact" href="#/contact"><span class="nav-ico">✉️</span> صفحة التواصل</a>
@@ -105,11 +113,14 @@
     window.EMAILJS_PUBLIC_KEY = "IZG6gUVaufWZ5a6ll";
   </script>
   <script src="assets/js/content.js"></script>
+  <script src="assets/js/php-content.js"></script>
   <script src="assets/js/auth.js"></script>
   <script src="assets/js/assessments.js"></script>
+  <script src="assets/js/php-assessments.js"></script>
   <script src="assets/js/extra-lessons.js"></script>
   <script src="assets/js/sql-engine.js"></script>
   <script src="assets/js/games.js"></script>
+  <script src="assets/js/php-games.js"></script>
   <script src="assets/js/app.js"></script>
 </body>
 </html>

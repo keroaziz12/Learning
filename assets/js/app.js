@@ -4,7 +4,15 @@
 (function () {
   "use strict";
 
-  const C = window.CONTENT;
+  const COURSES = { sql: window.CONTENT };
+  if (window.PHP_CONTENT) COURSES.php = window.PHP_CONTENT;
+
+  let SUBJECT = "sql";
+  let C = COURSES.sql;
+  let FLAT = [];
+  let TOTAL_LESSONS = 0;
+  let TOTAL_QUESTIONS = 0;
+
   const view = document.getElementById("view");
   const sidebar = document.getElementById("sidebar");
   const backdrop = document.getElementById("sidebar-backdrop");
@@ -19,8 +27,9 @@
   /* ----------------------------- state ----------------------------- */
   const DEFAULTS = {
     theme: "dark", xp: 0, completed: {}, quizBest: {},
-    gameBest: {}, examBest: 0, examBestCorrect: 0, lastLesson: null,
-    days: {}, pgRuns: 0, createdAt: null, unitProgress: {}
+    gameBest: {}, examBest: 0, examBestCorrect: 0, examBestBy: {}, lastLesson: null,
+    days: {}, pgRuns: 0, phpRuns: 0, activeSubject: "sql",
+    createdAt: null, unitProgress: {}
   };
   const UNIT_PASS_PCT = (window.UNIT_ASSESSMENTS && window.UNIT_ASSESSMENTS.passPct) || 85;
   function currentUser() { return (window.Auth && window.Auth.current()) || null; }
@@ -33,9 +42,16 @@
     if (!st.quizBest || typeof st.quizBest !== "object") st.quizBest = {};
     if (!st.gameBest || typeof st.gameBest !== "object") st.gameBest = {};
     if (!st.unitProgress || typeof st.unitProgress !== "object") st.unitProgress = {};
+    if (!st.examBestBy || typeof st.examBestBy !== "object") st.examBestBy = {};
+    // Migrate the old single global exam best into the SQL slot.
+    if (!st.examBestBy.sql && (st.examBest || 0) > 0) {
+      st.examBestBy.sql = { best: st.examBest || 0, correct: st.examBestCorrect || 0 };
+    }
     if (!st.days || typeof st.days !== "object") st.days = {};
     if (typeof st.xp !== "number" || isNaN(st.xp)) st.xp = 0;
     st.pgRuns = st.pgRuns || 0;
+    st.phpRuns = st.phpRuns || 0;
+    if (!st.activeSubject || !COURSES[st.activeSubject]) st.activeSubject = "sql";
     st.createdAt = st.createdAt || Date.now();
     return st;
   }
@@ -44,6 +60,62 @@
     catch (e) { return normalizeState({}); }
   }
   let S = loadProgress();
+  SUBJECT = S.activeSubject || "sql";
+  C = COURSES[SUBJECT] || COURSES.sql;
+
+  function subjectMeta(key) {
+    const course = COURSES[key || SUBJECT] || COURSES.sql;
+    return course.meta || {
+      id: key || "sql", name: "SQL", title: "SQL Quest — قواعد البيانات",
+      subtitle: "رحلة قواعد البيانات", icon: "🗄️", color: "#8b5cf6"
+    };
+  }
+  function subjectName(key) { return subjectMeta(key).name || "SQL"; }
+  function subjectTitle(key) { return subjectMeta(key).title || "SQL Quest"; }
+  function examStat(key) {
+    const k = key || SUBJECT;
+    const rec = (S.examBestBy && S.examBestBy[k]) || {};
+    if (rec.best || rec.correct) return { best: rec.best || 0, correct: rec.correct || 0 };
+    if (k === "sql") return { best: S.examBest || 0, correct: S.examBestCorrect || 0 };
+    return { best: 0, correct: 0 };
+  }
+  function subjectOf(id) {
+    if (!id) return SUBJECT;
+    for (const key in COURSES) {
+      const course = COURSES[key];
+      if (!course || !Array.isArray(course.units)) continue;
+      for (let i = 0; i < course.units.length; i++) {
+        const u = course.units[i];
+        if (u.id === id) return key;
+        if ((u.lessons || []).some(function (l) { return l.id === id; })) return key;
+      }
+    }
+    return SUBJECT;
+  }
+  function refreshCourseStats() {
+    FLAT = [];
+    (C.units || []).forEach(function (u) {
+      (u.lessons || []).forEach(function (l, i) {
+        FLAT.push({ unit: u, lesson: l, pos: i });
+      });
+    });
+    TOTAL_LESSONS = FLAT.length;
+    TOTAL_QUESTIONS = FLAT.reduce(function (n, f) { return n + ((f.lesson.quiz || []).length); }, 0);
+  }
+  function setSubject(key, opts) {
+    opts = opts || {};
+    if (!COURSES[key]) key = "sql";
+    SUBJECT = key;
+    C = COURSES[key];
+    refreshCourseStats();
+    S.activeSubject = key;
+    if (!opts.skipSave) save();
+    if (!opts.skipChrome) {
+      buildNav();
+      updateChrome();
+    }
+  }
+  refreshCourseStats();
 
   function save() {
     try { localStorage.setItem(progressKey(), JSON.stringify(S)); } catch (e) { /* ignore */ }
@@ -51,19 +123,11 @@
   function reloadProgress() {
     S = loadProgress();
     PGDB = null;
+    setSubject(S.activeSubject || "sql", { skipSave: true });
     save();
   }
 
   /* ----------------------------- data helpers ----------------------------- */
-  const FLAT = [];
-  C.units.forEach(function (u) {
-    u.lessons.forEach(function (l, i) {
-      FLAT.push({ unit: u, lesson: l, pos: i });
-    });
-  });
-  const TOTAL_LESSONS = FLAT.length;
-  const TOTAL_QUESTIONS = FLAT.reduce(function (n, f) { return n + ((f.lesson.quiz || []).length); }, 0);
-
   function findUnit(id) { return C.units.find(function (u) { return u.id === id; }); }
   function findLesson(id) {
     for (let i = 0; i < C.units.length; i++) {
@@ -120,6 +184,30 @@
         const w = m[4];
         const after = src.slice(re.lastIndex, re.lastIndex + 1);
         if (SQL_KW.has(w.toUpperCase())) out += '<span class="kw">' + esc(w) + "</span>";
+        else if (after === "(") out += '<span class="fn">' + esc(w) + "</span>";
+        else out += esc(w);
+      }
+      last = re.lastIndex;
+    }
+    return out + esc(src.slice(last));
+  }
+
+  const PHP_KW = new Set(("<?php ?> <?= echo print if else elseif endif switch case default break continue for foreach while do endwhile function return class new public private protected static const define include include_once require require_once namespace use try catch finally throw match true false null and or xor not instanceof as global isset empty unset die exit array list fn yield").split(" "));
+  function highlightPHP(src) {
+    let out = "", last = 0;
+    const re = /(\/\*[\s\S]*?\*\/|\/\/[^\n]*|#[^\n]*)|('(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*")|(\$[A-Za-z_][A-Za-z0-9_]*)|(\b\d+(?:\.\d+)?\b)|(<\?php|<\?=|\?>)|(\b[A-Za-z_][A-Za-z0-9_]*\b)/g;
+    let m;
+    while ((m = re.exec(src))) {
+      out += esc(src.slice(last, m.index));
+      if (m[1]) out += '<span class="com">' + esc(m[1]) + "</span>";
+      else if (m[2]) out += '<span class="str">' + esc(m[2]) + "</span>";
+      else if (m[3]) out += '<span class="var">' + esc(m[3]) + "</span>";
+      else if (m[4]) out += '<span class="num">' + esc(m[4]) + "</span>";
+      else if (m[5]) out += '<span class="kw">' + esc(m[5]) + "</span>";
+      else {
+        const w = m[6];
+        const after = src.slice(re.lastIndex, re.lastIndex + 1);
+        if (PHP_KW.has(w)) out += '<span class="kw">' + esc(w) + "</span>";
         else if (after === "(") out += '<span class="fn">' + esc(w) + "</span>";
         else out += esc(w);
       }
@@ -215,7 +303,7 @@
     }
   }
   function rankFor(xp) {
-    if (xp >= 1500) return { name: "خبير SQL", ico: "👑" };
+    if (xp >= 1500) return { name: "خبير " + subjectName(), ico: "👑" };
     if (xp >= 800) return { name: "محترف", ico: "🔥" };
     if (xp >= 400) return { name: "متمكن", ico: "🚀" };
     if (xp >= 150) return { name: "مستكشف", ico: "🧭" };
@@ -230,10 +318,28 @@
   /* ----------------------------- nav ----------------------------- */
   function buildNav() {
     const nav = document.getElementById("unit-nav");
+    if (!nav) return;
     nav.innerHTML = C.units.map(function (u, i) {
       return '<a class="nav-link" data-route="unit" data-unit="' + u.id + '" href="#/unit/' + u.id + '">' +
         '<span class="unit-dot">' + (i + 1) + "</span> " + esc(u.title) + "</a>";
     }).join("");
+
+    const sel = document.getElementById("subject-select");
+    if (sel) sel.value = SUBJECT;
+    const pg = document.getElementById("nav-playground");
+    if (pg) pg.innerHTML = '<span class="nav-ico">🧪</span> مختبر ' + subjectName();
+    const games = document.getElementById("nav-games");
+    if (games) games.innerHTML = '<span class="nav-ico">🎮</span> ألعاب ' + subjectName();
+
+    const meta = subjectMeta();
+    const mark = document.getElementById("brand-mark");
+    const name = document.getElementById("brand-name");
+    const sub = document.getElementById("brand-sub");
+    if (mark) mark.textContent = meta.icon || "SQ";
+    if (name) name.textContent = meta.name + " Quest";
+    if (sub) sub.textContent = meta.subtitle || "رحلة تعلّم";
+    const fav = document.querySelector('link[rel="icon"]');
+    if (fav) fav.setAttribute("href", "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>" + (meta.icon || "🎓") + "</text></svg>");
   }
   function setActiveNav(routeName, id) {
     document.querySelectorAll(".nav-link").forEach(function (a) {
@@ -279,8 +385,25 @@
     const name = parts[0] || "home";
     const id = parts[1] || null;
     let title = "الرئيسية";
+    let changed = false;
 
     document.body.classList.toggle("subject-picker", name === "choose");
+
+    // Any route that carries a unit/lesson id also carries its subject.
+    if (id && (name === "unit" || name === "lesson" || name === "unit-project" || name === "unit-exam")) {
+      const key = subjectOf(id);
+      if (key !== SUBJECT) { setSubject(key, { skipChrome: true }); changed = true; }
+    }
+    if (name === "game") {
+      const gdef = (window.Games && window.Games.list.find(function (g) { return g.id === id; }));
+      if (gdef && gdef.subject && gdef.subject !== SUBJECT) { setSubject(gdef.subject, { skipChrome: true }); changed = true; }
+    }
+    if (name === "subject" && COURSES[id]) {
+      setSubject(id, { skipChrome: true });
+      changed = true;
+      location.hash = "#/";
+      return;
+    }
 
     if (name === "home") { renderHome(); }
     else if (name === "choose") { title = "اختيار المادة"; renderSubjects(); }
@@ -301,22 +424,23 @@
       const u = findUnit(id); title = "امتحان المرحلة";
       if (!unitUnlocked(u)) renderLockedUnit(u); else renderUnitExam(u);
     }
-    else if (name === "playground") { title = "مختبر SQL"; renderPlayground(); }
-    else if (name === "games") { title = "الألعاب"; renderGames(); }
+    else if (name === "playground") { title = SUBJECT === "php" ? "مختبر PHP" : "مختبر SQL"; renderPlayground(); }
+    else if (name === "games") { title = "ألعاب " + subjectName(); renderGames(); }
     else if (name === "game") {
       const gdef = (window.Games && window.Games.list.find(function (g) { return g.id === id; }));
       title = gdef ? gdef.title : "لعبة";
       renderGame(id);
     }
-    else if (name === "exam") { title = "الامتحان الشامل"; if (!allUnitsPassed()) renderExamLocked(); else renderExam(); }
-    else if (name === "glossary") { title = "قاموس المصطلحات"; renderGlossary(); }
+    else if (name === "exam") { title = "الامتحان الشامل — " + subjectName(); if (!allUnitsPassed()) renderExamLocked(); else renderExam(); }
+    else if (name === "glossary") { title = "قاموس مصطلحات " + subjectName(); renderGlossary(); }
     else if (name === "contact") { title = "صفحة التواصل"; renderContact(); }
     else if (name === "profile") { title = "ملفي الشخصي"; renderProfile(); }
     else { renderHome(); }
 
+    if (changed) { buildNav(); updateChrome(); }
     const tt = document.getElementById("topbar-title");
     if (tt) tt.textContent = title;
-    document.title = title === "الرئيسية" ? "SQL Quest — رحلة تعلّم قواعد البيانات" : title + " — SQL Quest";
+    document.title = title === "الرئيسية" ? "Learning Quest — رحلة تعلّم" : title + " — " + subjectTitle();
     setActiveNav(name, id);
     window.scrollTo(0, 0);
     view.focus({ preventScroll: true });
@@ -354,15 +478,16 @@
   function codeBlock(b) {
     const idx = CODE_STORE.length;
     CODE_STORE.push(b.code);
-    return '<div class="code-caption">' + esc(b.title || "SQL") + "</div>" +
+    const isPhp = b.lang === "php";
+    return '<div class="code-caption">' + esc(b.title || (isPhp ? "PHP" : "SQL")) + "</div>" +
       '<div class="code-block"><div class="code-head">' +
         '<span class="dots"><i></i><i></i><i></i></span>' +
-        '<span class="code-lang">SQL</span>' +
+        '<span class="code-lang">' + (isPhp ? "PHP" : "SQL") + '</span>' +
         '<div class="code-actions">' +
           '<button class="code-btn" data-copy="' + idx + '">نسخ</button>' +
-          '<button class="code-btn" data-try="' + idx + '">جرّب ▶</button>' +
+          (isPhp ? "" : '<button class="code-btn" data-try="' + idx + '">جرّب ▶</button>') +
         "</div>" +
-      "</div><pre>" + highlightSQL(b.code) + "</pre></div>";
+      "</div><pre>" + (isPhp ? highlightPHP(b.code) : highlightSQL(b.code)) + "</pre></div>";
   }
 
   function blockHTML(b) {
@@ -496,42 +621,62 @@
   }
   function renderSubjects() {
     CODE_STORE = [];
-    const firstLesson = FLAT[0] ? FLAT[0].lesson.id : "u1l1";
-    const passed = passedUnitsCount();
+    const keys = Object.keys(COURSES);
+    function statsOf(course) {
+      let lessons = 0, questions = 0;
+      (course.units || []).forEach(function (u) {
+        lessons += (u.lessons || []).length;
+        (u.lessons || []).forEach(function (l) { questions += (l.quiz || []).length; });
+      });
+      const first = course.units && course.units[0] && course.units[0].lessons[0]
+        ? course.units[0].lessons[0].id : "";
+      return { units: (course.units || []).length, lessons: lessons, questions: questions, first: first };
+    }
+    const totalLessons = keys.reduce(function (n, k) { return n + statsOf(COURSES[k]).lessons; }, 0);
+    const totalQuestions = keys.reduce(function (n, k) { return n + statsOf(COURSES[k]).questions; }, 0);
+
+    function card(key, extraClass) {
+      const course = COURSES[key];
+      const st = statsOf(course);
+      const meta = subjectMeta(key);
+      const isPhp = key === "php";
+      const img = isPhp ? "assets/images/php-quest-preview.svg" : "assets/images/sql-quest-preview.jpg";
+      const tag = key === SUBJECT ? "المادة الحالية" : (isPhp ? "جديد" : "متاح");
+      return '<a class="subject-card ' + extraClass + (key === SUBJECT ? " active-subject" : "") + '" href="#/lesson/' + st.first + '" style="--sc:' + meta.color + '">' +
+        '<span class="subject-preview">' +
+          '<img src="' + img + '" alt="معاينة ' + esc(meta.title) + '" loading="lazy" />' +
+        "</span>" +
+        '<span class="subject-card-body">' +
+          '<span class="subject-tag">' + tag + '</span>' +
+          '<span class="subject-kicker">' + (isPhp ? "تطوير الويب" : "قواعد البيانات") + '</span>' +
+          "<h2>" + esc(meta.title) + "</h2>" +
+          "<p>" + (isPhp
+            ? "من أول سكربت PHP لحد تطبيق ويب آمن: متغيرات، arrays، Regex، فورمات، جلسات، PDO، وحماية من SQL Injection وXSS."
+            : "رحلة عربية تفاعلية لتعلم RDBMS، ERD، SQL Server، CRUD، SELECT، JOIN، Subqueries، Functions، Stored Procedures، ومشروع متجر.") + "</p>" +
+          '<ul class="subject-points">' +
+            "<li>" + st.lessons + " درس + " + st.questions + " سؤال</li>" +
+            "<li>" + (isPhp ? "3 ألعاب + مختبر PHP" : "5 ألعاب + مختبر SQL") + "</li>" +
+            "<li>مشروع وامتحان بعد كل مرحلة</li>" +
+          "</ul>" +
+          '<span class="subject-cta">' + (key === SUBJECT ? "كمّل التعلم" : "ادخل وابدأ") + ' <span aria-hidden="true">←</span></span>' +
+        "</span>" +
+      "</a>";
+    }
+
     view.innerHTML =
       '<div class="subject-page fade-in">' +
         '<section class="subject-hero">' +
           '<span class="eyebrow">🎓 اختر المادة</span>' +
           '<h1>إيه اللي هتذاكره النهارده؟</h1>' +
-          '<p>اختار المشروع وابدأ رحلة التعلم. بعد كل مرحلة فيها <b>مشروع</b> و<b>امتحان</b>، ولازم تعدي بنسبة <b>' + UNIT_PASS_PCT + '%</b> على الأقل عشان تفتح اللي بعدها.</p>' +
+          '<p>اختار المسار وابدأ رحلة التعلم. بعد كل مرحلة فيها <b>مشروع</b> و<b>امتحان</b>، ولازم تعدي بنسبة <b>' + UNIT_PASS_PCT + '%</b> على الأقل عشان تفتح اللي بعدها.</p>' +
           '<div class="subject-meta">' +
-            '<span class="chip">📘 ' + TOTAL_LESSONS + " درس</span>" +
-            '<span class="chip">🧩 ' + C.units.length + " مرحلة</span>" +
-            '<span class="chip">🏁 ' + passed + " / " + C.units.length + " معدي</span>" +
+            '<span class="chip">📚 ' + keys.length + " مادة</span>" +
+            '<span class="chip">📘 ' + totalLessons + " درس</span>" +
+            '<span class="chip">🧠 ' + totalQuestions + " سؤال</span>" +
           "</div>" +
         "</section>" +
-
-        '<div class="subject-grid">' +
-          '<a class="subject-card featured" id="sql-quest-card" href="#/lesson/' + firstLesson + '">' +
-            '<span class="subject-preview">' +
-              '<img src="assets/images/sql-quest-preview.jpg" alt="معاينة مشروع SQL Quest التفاعلي" loading="lazy" />' +
-            "</span>" +
-            '<span class="subject-card-body">' +
-              '<span class="subject-tag">متاح الآن</span>' +
-              '<span class="subject-kicker">قواعد البيانات</span>' +
-              "<h2>SQL Quest — قواعد البيانات</h2>" +
-              '<p>رحلة عربية تفاعلية لتعلم RDBMS، ERD، SQL Server، CRUD، SELECT، JOIN، Subqueries، Functions، Stored Procedures، ومشروع متجر.</p>' +
-              '<ul class="subject-points">' +
-                "<li>" + TOTAL_LESSONS + " درس + " + TOTAL_QUESTIONS + " سؤال</li>" +
-                "<li>5 ألعاب + مختبر SQL</li>" +
-                "<li>مشروع وامتحان بعد كل مرحلة</li>" +
-              "</ul>" +
-              '<span class="subject-cta">ادخل وابدأ التعلم <span aria-hidden="true">←</span></span>' +
-            "</span>" +
-          "</a>" +
-        "</div>" +
-
-        '<p class="subject-note">المادات التانية لسه مش متاضافة. المشروع ده حاليًا مادة قواعد البيانات.</p>' +
+        '<div class="subject-grid">' + keys.map(function (k, i) { return card(k, i === 0 ? "featured" : ""); }).join("") + "</div>" +
+        '<p class="subject-note">المادتين متاحتين دلوقتي: SQL وقواعد البيانات، وPHP وتطوير الويب. تقدر تبدّل بينهم من القائمة الجانبية في أي وقت.</p>' +
       "</div>";
   }
 
@@ -544,8 +689,48 @@
     const savedLast = S.lastLesson ? findLesson(S.lastLesson) : null;
     const last = savedLast && unitUnlocked(savedLast.unit) ? savedLast : null;
     const games = (window.Games && window.Games.list) || [];
+    const myGames = games.filter(function (g) { return (g.subject || "sql") === SUBJECT; });
     const user = currentUser();
     const firstName = user ? String(user.name).split(/\s+/)[0] : "";
+    const isPhp = SUBJECT === "php";
+    const heroTitle = isPhp
+      ? 'اتعلم <span class="grad-text">PHP</span> وطوّر ويب<br>بطريقة ممتعة وبالعربي'
+      : 'اتعلم <span class="grad-text">SQL</span> وقواعد البيانات<br>بطريقة ممتعة وبالعربي';
+    const heroSub = isPhp
+      ? "من أول سكربت لحد تطبيق ويب آمن: متغيرات، شروط، دوال، مصفوفات، Regex، فورمات، جلسات، PDO، وحماية من SQL Injection وXSS — مع أمثلة عملية و3 ألعاب."
+      : "شرح مبسط لكل مفاهيم قواعد البيانات من الـ PPT، مع أمثلة عملية، أسئلة تفاعلية، 5 ألعاب، ومختبر SQL تشغّل فيه كودك وتشوف النتيجة فورًا.";
+    const heroPlay = isPhp
+      ? '<a class="btn ghost" href="#/playground">🧪 افتح مختبر PHP</a>'
+      : '<a class="btn ghost" href="#/playground">🧪 جرّب SQL دلوقتي</a>';
+    const heroArt = isPhp
+      ? '<div class="hero-art" aria-hidden="true">' +
+          '<div class="float-chip one">✅ تعلّم بالتنفيذ</div>' +
+          '<div class="float-chip two">⚡ +XP مع كل إجابة</div>' +
+          '<div class="hero-card table-card">' +
+            '<div class="hc-head"><span class="hc-dot"></span><span class="hc-dot"></span><span class="hc-dot"></span><span>profile.php</span></div>' +
+            '<div class="mini-code"><span class="k">&lt;?php</span><br><span class="k">$name</span> = <span class="s">"كريلس"</span>;<br><span class="k">echo</span> <span class="s">"أهلًا $name"</span>;<br><span class="k">?&gt;</span></div>' +
+          "</div>" +
+          '<div class="hero-card query-card">' +
+            '<div class="hc-head"><span class="hc-dot"></span><span class="hc-dot"></span><span class="hc-dot"></span><span>browser</span></div>' +
+            '<div class="mini-code"><span class="s">أهلًا كريلس</span><br><span class="c">&lt;!-- المتصفح بيشوف الناتج بس --&gt;</span></div>' +
+          "</div>" +
+        "</div>"
+      : '<div class="hero-art" aria-hidden="true">' +
+          '<div class="float-chip one">✅ تعلّم بالتنفيذ</div>' +
+          '<div class="float-chip two">⚡ +XP مع كل إجابة</div>' +
+          '<div class="hero-card table-card">' +
+            '<div class="hc-head"><span class="hc-dot"></span><span class="hc-dot"></span><span class="hc-dot"></span><span>products</span></div>' +
+            '<table class="mini-table"><thead><tr><th>id</th><th>name</th><th>price</th></tr></thead><tbody>' +
+              "<tr><td>1</td><td>Laptop Pro</td><td>1200</td></tr>" +
+              "<tr><td>2</td><td>Mouse</td><td>25.5</td></tr>" +
+              "<tr><td>3</td><td>Keyboard</td><td>95</td></tr>" +
+            "</tbody></table>" +
+          "</div>" +
+          '<div class="hero-card query-card">' +
+            '<div class="hc-head"><span class="hc-dot"></span><span class="hc-dot"></span><span class="hc-dot"></span><span>query.sql</span></div>' +
+            '<div class="mini-code"><span class="k">SELECT</span> name, price<br><span class="k">FROM</span> products<br><span class="k">WHERE</span> price &gt; <span class="s">100</span><br><span class="k">ORDER BY</span> price <span class="k">DESC</span>;</div>' +
+          "</div>" +
+        "</div>";
 
     const guestBanner = !user
       ? '<div class="home-auth"><span class="ha-ico">👤</span><div><b>افتح ملفك الشخصي واحفظ تقدمك</b>' +
@@ -569,35 +754,20 @@
       '<section class="hero">' +
         '<div class="hero-copy">' +
           '<span class="eyebrow">' + (user ? "✨ أهلًا " + esc(firstName) + " — كمّل رحلتك" : "✨ من الصفر… خطوة بخطوة") + '</span>' +
-          '<h1>اتعلم <span class="grad-text">SQL</span> وقواعد البيانات<br>بطريقة ممتعة وبالعربي</h1>' +
-          '<p class="hero-sub">شرح مبسط لكل مفاهيم قواعد البيانات من الـ PPT، مع أمثلة عملية، أسئلة تفاعلية، 5 ألعاب، ومختبر SQL تشغّل فيه كودك وتشوف النتيجة فورًا.</p>' +
+          '<h1>' + heroTitle + '</h1>' +
+          '<p class="hero-sub">' + heroSub + '</p>' +
           '<div class="hero-actions">' +
             '<a class="btn primary" href="#/lesson/' + FLAT[0].lesson.id + '">ابدأ الرحلة 🚀</a>' +
-            '<a class="btn ghost" href="#/playground">🧪 جرّب SQL دلوقتي</a>' +
+            heroPlay +
           "</div>" +
           '<div class="hero-stats">' +
             '<div class="hero-stat"><b>' + TOTAL_LESSONS + "</b><span>درس تفاعلي</span></div>" +
             '<div class="hero-stat"><b>' + C.units.length + '</b><span>وحدات متدرجة</span></div>' +
             '<div class="hero-stat"><b>' + TOTAL_QUESTIONS + '</b><span>سؤال ومراجعة</span></div>' +
-            '<div class="hero-stat"><b>5</b><span>ألعاب تعليمية</span></div>' +
+            '<div class="hero-stat"><b>' + myGames.length + '</b><span>ألعاب تعليمية</span></div>' +
           "</div>" +
         "</div>" +
-        '<div class="hero-art" aria-hidden="true">' +
-          '<div class="float-chip one">✅ تعلّم بالتنفيذ</div>' +
-          '<div class="float-chip two">⚡ +XP مع كل إجابة</div>' +
-          '<div class="hero-card table-card">' +
-            '<div class="hc-head"><span class="hc-dot"></span><span class="hc-dot"></span><span class="hc-dot"></span><span>products</span></div>' +
-            '<table class="mini-table"><thead><tr><th>id</th><th>name</th><th>price</th></tr></thead><tbody>' +
-              "<tr><td>1</td><td>Laptop Pro</td><td>1200</td></tr>" +
-              "<tr><td>2</td><td>Mouse</td><td>25.5</td></tr>" +
-              "<tr><td>3</td><td>Keyboard</td><td>95</td></tr>" +
-            "</tbody></table>" +
-          "</div>" +
-          '<div class="hero-card query-card">' +
-            '<div class="hc-head"><span class="hc-dot"></span><span class="hc-dot"></span><span class="hc-dot"></span><span>query.sql</span></div>' +
-            '<div class="mini-code"><span class="k">SELECT</span> name, price<br><span class="k">FROM</span> products<br><span class="k">WHERE</span> price &gt; <span class="s">100</span><br><span class="k">ORDER BY</span> price <span class="k">DESC</span>;</div>' +
-          "</div>" +
-        "</div>" +
+        heroArt +
       "</section>" +
 
       '<div class="stat-grid">' +
@@ -625,7 +795,7 @@
 
       '<div class="section-head"><div><h2>اتعلّم باللعب</h2><p>كل لعبة بتثبت مفهوم مختلف — وبتسجل أعلى نتيجة ليك.</p></div>' +
         '<a class="link" href="#/games">كل الألعاب ←</a></div>' +
-      '<div class="game-grid">' + games.slice(0, 3).map(gameCard).join("") + "</div>";
+      '<div class="game-grid">' + myGames.slice(0, 3).map(gameCard).join("") + "</div>";
 
     const homeSignup = document.getElementById("home-signup");
     if (homeSignup) homeSignup.addEventListener("click", function () {
@@ -1162,7 +1332,147 @@
     { t: "دوال نصية", sql: "SELECT id, UPPER(name) AS upper_name, LEN(name) AS name_len\nFROM customers;" }
   ];
 
+  /* ----------------------------- PHP lab ----------------------------- */
+  const PHP_LAB = [
+    {
+      t: "الطباعة والمتغيرات",
+      code: '<?php\n$name = "كريلس";\n$age = 21;\n\necho "أهلًا $name";\necho "\\nالعمر: $age";',
+      out: "أهلًا كريلس\nالعمر: 21",
+      note: "double quotes بتعمل interpolation للمتغير، وsingle quotes بتطبع النص حرفيًا."
+    },
+    {
+      t: "الأنواع والتحويل",
+      code: '<?php\n$value = "100";\necho gettype($value); // string\n\nsettype($value, "integer");\necho gettype($value); // integer\n\n$price = "49.99";\necho (int) $price; // 49',
+      out: "stringinteger\n49",
+      note: "settype بتغيّر المتغير نفسه، أما (int) فبترجع نسخة جديدة."
+    },
+    {
+      t: "الشروط و match",
+      code: '<?php\n$score = 82;\n\nif ($score >= 90) {\n  echo "ممتاز";\n} elseif ($score >= 75) {\n  echo "جيد جدًا";\n} else {\n  echo "محتاج مراجعة";\n}',
+      out: "جيد جدًا",
+      note: "elseif بتتقيّم بالترتيب، وأول شرط يتحقق هو اللي بيتنفّذ."
+    },
+    {
+      t: "الحلقات والمصفوفات",
+      code: '<?php\n$fruits = ["تفاح", "موز", "عنب"];\n\nforeach ($fruits as $i => $fruit) {\n  echo ($i + 1) . ". $fruit\\n";\n}',
+      out: "1. تفاح\n2. موز\n3. عنب",
+      note: "foreach بتديك القيمة والمفتاح، والفهرسة بتبدأ من 0."
+    },
+    {
+      t: "دالة بترجع قيمة",
+      code: '<?php\nfunction priceWithTax(float $price, float $rate = 0.14): float {\n  return round($price * (1 + $rate), 2);\n}\n\necho priceWithTax(100);\necho "\\n";\necho priceWithTax(250, 0.10);',
+      out: "114\n275",
+      note: "القيمة الافتراضية للبارامتر بتستخدم لو المستدعي مبعتش قيمة."
+    },
+    {
+      t: "Regex وتحقق",
+      code: '<?php\n$phone = "01012345678";\n\nif (preg_match("/^01[0125][0-9]{8}$/", $phone)) {\n  echo "رقم صحيح";\n} else {\n  echo "رقم غير صحيح";\n}',
+      out: "رقم صحيح",
+      note: "^ بداية النص و$ نهايته، و{8} معناها 8 أرقام بالظبط."
+    },
+    {
+      t: "فورم POST",
+      code: '<?php\n$name = trim($_POST["name"] ?? "");\n\nif ($_SERVER["REQUEST_METHOD"] === "POST" && $name !== "") {\n  echo "أهلًا " . htmlspecialchars($name);\n} else {\n  echo "اكتب اسمك في الفورم";\n}',
+      out: "اكتب اسمك في الفورم   (لو مفيش POST)\nأهلًا كريلس        (لو اتبعت name=كريلس)",
+      note: "أي مدخل من المستخدم لازم يتحقق ويتطبع بـ htmlspecialchars."
+    },
+    {
+      t: "PDO و Prepared Statement",
+      code: '<?php\n$pdo = new PDO("mysql:host=localhost;dbname=shop;charset=utf8mb4", "root", "");\n$stmt = $pdo->prepare("SELECT * FROM users WHERE email = :email");\n$stmt->execute(["email" => $email]);\n$user = $stmt->fetch();',
+      out: "صف المستخدم اللي إيميله مطابق، أو false لو مش موجود.\n(محتاج قاعدة بيانات شغالة عشان يتنفّذ فعلًا)",
+      note: "Prepared Statement بيفصل SQL عن البيانات وده بيمنع SQL Injection."
+    },
+    {
+      t: "جلسة تسجيل دخول",
+      code: '<?php\nsession_start();\n\n$_SESSION["user"] = "كريلس";\n\nif (isset($_SESSION["user"])) {\n  echo "أهلًا " . htmlspecialchars($_SESSION["user"]);\n}',
+      out: "أهلًا كريلس",
+      note: "بيانات الجلسة بتتخزن على السيرفر، والمتصفح بيحتفظ بـ Session ID."
+    }
+  ];
+
+  function renderPhpLab() {
+    view.innerHTML =
+      '<div class="crumb"><a href="#/">الرئيسية</a><span class="sep">/</span><span>مختبر PHP</span></div>' +
+      '<div class="page-head"><div class="page-head-inner"><div>' +
+        '<span class="eyebrow">🧪 مختبر قراءة وتجربة</span>' +
+        "<h1>مختبر PHP</h1>" +
+        "<p>اختار مثال، اقرأ الكود، وشوف الناتج المتوقع. المتصفح مبيشغّلش PHP — التنفيذ الحقيقي بيحتاج سيرفر PHP (XAMPP / Laragon / <code>php -S</code>).</p>" +
+      "</div></div></div>" +
+
+      '<div class="pg-layout">' +
+        '<aside class="schema-panel"><div class="schema-head"><b>أمثلة PHP</b><span>' + PHP_LAB.length + " أمثلة</span></div>" +
+          '<div class="schema-list" id="php-example-list">' + PHP_LAB.map(function (s, i) {
+            return '<button class="st-btn php-example' + (i === 0 ? " active" : "") + '" data-php-ex="' + i + '">' +
+              '<span class="st-ico">' + (i + 1) + "</span>" + esc(s.t) + "</button>";
+          }).join("") + "</div>" +
+        "</aside>" +
+        '<div class="pg-main">' +
+          '<div class="pg-toolbar">' +
+            '<span class="chip">🐘 PHP 8</span>' +
+            '<div class="spacer"></div>' +
+            '<button class="btn ghost small" id="php-copy">📋 نسخ الكود</button>' +
+            '<button class="btn primary small" id="php-expect">👁 اعرض الناتج المتوقع</button>' +
+          "</div>" +
+          '<div class="pg-editor"><div class="pg-editor-head">' +
+            '<span class="dots"><i></i><i></i><i></i></span><span class="fname">example.php</span><span class="keys">Ctrl + Enter = الناتج</span>' +
+          "</div>" +
+          '<textarea id="php-code" spellcheck="false" dir="ltr" aria-label="محرر PHP"></textarea></div>' +
+          '<div class="pg-actions"><span class="pg-status" id="php-status">اختار مثال من القائمة أو عدّل الكود.</span></div>' +
+          '<div id="php-output"><div class="pg-result"><div class="res-empty"><span class="big">💡</span>الناتج المتوقع هيظهر هنا. ده ناتج تعليمي مش تنفيذ حقيقي.</div></div></div>' +
+        "</div>" +
+      "</div>";
+
+    const ta = document.getElementById("php-code");
+    const out = document.getElementById("php-output");
+    const status = document.getElementById("php-status");
+    let current = 0;
+
+    function load(i) {
+      current = i;
+      ta.value = PHP_LAB[i].code;
+      document.querySelectorAll("[data-php-ex]").forEach(function (b) {
+        b.classList.toggle("active", Number(b.getAttribute("data-php-ex")) === i);
+      });
+      status.textContent = PHP_LAB[i].t + " — " + PHP_LAB[i].note;
+      out.innerHTML = '<div class="pg-result"><div class="res-empty"><span class="big">💡</span>اضغط «اعرض الناتج المتوقع» أو Ctrl + Enter.</div></div>';
+      ta.focus();
+    }
+
+    function showExpected() {
+      S.phpRuns = (S.phpRuns || 0) + 1;
+      markActive();
+      save();
+      updateChrome();
+      out.innerHTML = '<div class="pg-result"><div class="pg-result-head"><b>الناتج المتوقع</b><span class="meta">' + esc(PHP_LAB[current].t) + '</span></div>' +
+        '<pre class="php-lab-out">' + esc(PHP_LAB[current].out) + "</pre>" +
+        '<div class="pg-msg" style="margin:10px 14px 14px">' + esc(PHP_LAB[current].note) + "</div></div>";
+      status.textContent = "ده ناتج متوقع للكود الأصلي — لو عدّلت الكود، شغّله على سيرفر PHP.";
+    }
+
+    document.querySelectorAll("[data-php-ex]").forEach(function (btn) {
+      btn.addEventListener("click", function () { load(Number(btn.getAttribute("data-php-ex"))); });
+    });
+    document.getElementById("php-copy").addEventListener("click", function () {
+      const text = ta.value;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { toast("تم نسخ الكود 📋", "good"); },
+          function () { toast("النسخ مش متاح — حدد الكود وانسخه يدويًا", "bad"); });
+      } else {
+        ta.select();
+        document.execCommand("copy");
+        toast("تم نسخ الكود 📋", "good");
+      }
+    });
+    document.getElementById("php-expect").addEventListener("click", showExpected);
+    ta.addEventListener("keydown", function (e) {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); showExpected(); }
+    });
+
+    load(0);
+  }
+
   function renderPlayground() {
+    if (SUBJECT === "php") return renderPhpLab();
     if (!PGDB) PGDB = window.SQLDemo.createDB();
     const schema = window.SQLDemo.getSchema(PGDB);
     const pending = window.__pendingSQL || "";
@@ -1313,12 +1623,15 @@
 
   /* ----------------------------- games ----------------------------- */
   function renderGames() {
-    const games = (window.Games && window.Games.list) || [];
+    const games = ((window.Games && window.Games.list) || []).filter(function (g) { return (g.subject || "sql") === SUBJECT; });
+    const isPhp = SUBJECT === "php";
     view.innerHTML =
       '<div class="page-head"><div class="page-head-inner"><div>' +
         '<span class="eyebrow">🎮 تعلّم وإنت بتلعب</span>' +
-        "<h1>الألعاب</h1>" +
-        "<p>خمس ألعاب قصيرة بتغطي أهم المهارات: بناء الاستعلامات، العلاقات، أنواع البيانات، JOINs، وصيد الأخطاء. كل لعبة بتسجل أعلى نتيجة ليك.</p>" +
+        "<h1>ألعاب " + esc(subjectName()) + "</h1>" +
+        "<p>" + (isPhp
+          ? "3 ألعاب قصيرة بتغطي أساسيات PHP: المفاهيم، توقّع المخرجات، وصيد أخطاء الكود. كل لعبة بتسجل أعلى نتيجة ليك."
+          : "خمس ألعاب قصيرة بتغطي أهم المهارات: بناء الاستعلامات، العلاقات، أنواع البيانات، JOINs، وصيد الأخطاء. كل لعبة بتسجل أعلى نتيجة ليك.") + "</p>" +
       "</div></div></div>" +
       '<div class="game-grid">' + games.map(gameCard).join("") + "</div>" +
       '<div class="callout tip" style="margin-top:24px"><span class="c-ico">⚡</span><div><b>نصيحة</b>العب بعد كل وحدة دراسية. اللعبة بتكشف اللي فهمته فعلًا من اللي حفظته بس.</div></div>';
@@ -1352,15 +1665,18 @@
   /* ----------------------------- exam ----------------------------- */
   function renderExam() {
     let questions = [], idx = 0, answers = [], remaining = 600, timer = null, started = false;
+    const isPhp = SUBJECT === "php";
 
     function intro() {
       view.innerHTML =
         '<div class="exam-shell">' +
           '<div class="crumb"><a href="#/">الرئيسية</a><span class="sep">/</span><span>الامتحان الشامل</span></div>' +
-          '<div class="exam-head"><div><h1>🏆 الامتحان الشامل</h1><p>20 سؤال عشوائي من كل الوحدات + أسئلة مراجعة إضافية.</p></div></div>' +
+          '<div class="exam-head"><div><h1>🏆 الامتحان الشامل — ' + esc(subjectName()) + '</h1><p>20 سؤال عشوائي من كل الوحدات + أسئلة مراجعة إضافية.</p></div></div>' +
           '<div class="exam-card"><div class="game-intro">' +
             '<span class="gi-ico">🏆</span><h2>جاهز للتحدي؟</h2>' +
-            "<p>الامتحان بيغطي كل حاجة: التصميم، الأنواع، CRUD، الفلترة، التجميع، JOINs، Subqueries، وSet Operators.</p>" +
+            "<p>" + (isPhp
+              ? "الامتحان بيغطي كل حاجة: المتغيرات والأنواع، الشروط والحلقات، الدوال، المصفوفات والنصوص، Regex، الفورمات والجلسات، PDO، والأمان."
+              : "الامتحان بيغطي كل حاجة: التصميم، الأنواع، CRUD، الفلترة، التجميع، JOINs، Subqueries، وSet Operators.") + "</p>" +
             '<div class="rules">' +
               '<div class="rule"><span>✔</span><span>20 سؤال اختيار من متعدد.</span></div>' +
               '<div class="rule"><span>✔</span><span>10 دقائق — عداد تنازلي.</span></div>' +
@@ -1426,7 +1742,7 @@
       const q = questions[idx];
       view.innerHTML =
         '<div class="exam-shell">' +
-          '<div class="exam-head"><div><h1>🏆 الامتحان الشامل</h1><p>سؤال ' + (idx + 1) + " من " + questions.length + "</p></div>" +
+          '<div class="exam-head"><div><h1>🏆 الامتحان الشامل — ' + esc(subjectName()) + '</h1><p>سؤال ' + (idx + 1) + " من " + questions.length + "</p></div>" +
             '<div class="exam-timer' + (remaining <= 60 ? " low" : "") + '" id="exam-timer">⏱ ' + mmss(remaining) + "</div></div>" +
           '<div class="exam-card">' +
             '<div class="exam-progress-row"><span>التقدم</span><span>' + Math.round((idx / questions.length) * 100) + "%</span></div>" +
@@ -1465,10 +1781,17 @@
       let correct = 0;
       questions.forEach(function (q, i) { if (answers[i] === q.answer) correct++; });
       const pct = Math.round((correct / questions.length) * 100);
-      const prevCorrect = S.examBestCorrect || 0;
-      const xp = Math.max(0, correct - prevCorrect) * 5;
-      S.examBest = Math.max(S.examBest || 0, pct);
-      S.examBestCorrect = Math.max(prevCorrect, correct);
+      const prev = examStat(SUBJECT);
+      const xp = Math.max(0, correct - prev.correct) * 5;
+      S.examBestBy[SUBJECT] = {
+        best: Math.max(prev.best, pct),
+        correct: Math.max(prev.correct, correct)
+      };
+      // Keep the legacy global SQL fields in sync for old saved data/UI.
+      if (SUBJECT === "sql") {
+        S.examBest = S.examBestBy.sql.best;
+        S.examBestCorrect = S.examBestBy.sql.correct;
+      }
       save();
       if (xp > 0) awardXP(xp);
       updateChrome();
@@ -1487,7 +1810,7 @@
           '<div class="result-actions" style="margin-top:16px">' +
             '<button class="btn primary" id="exam-again">امتحان جديد</button>' +
             '<a class="btn ghost" href="#/">الرئيسية</a>' +
-            '<a class="btn ghost" href="#/lesson/u8l2">مراجعة سريعة</a>' +
+            '<a class="btn ghost" href="#/lesson/' + FLAT[FLAT.length - 1].lesson.id + '">مراجعة سريعة</a>' +
           "</div>" +
           '<div class="review-list">' + questions.map(function (q, i) {
             const ok = answers[i] === q.answer;
@@ -1555,7 +1878,7 @@
     const emailFormStatus = document.getElementById("emailFormStatus");
     const emailFallbackLink = document.getElementById("emailFallbackLink");
 
-    // EmailJS public key is loaded from window.EMAILJS_PUBLIC_KEY in index.html.
+    // EmailJS public key is intentionally not hard-coded. Provide window.EMAILJS_PUBLIC_KEY if needed.
     if (window.emailjs && typeof window.emailjs.init === "function") {
       const publicKey = window.EMAILJS_PUBLIC_KEY || window.EMAILJS_PUBLIC_USER_ID || "";
       if (publicKey && !window.__sqlquestEmailJsInitialized) {
@@ -1719,8 +2042,8 @@
           '<div class="auth-card" role="dialog" aria-modal="true" aria-label="الحساب">' +
             (canClose ? '<button type="button" class="auth-close" id="auth-close" aria-label="إغلاق">✕</button>' : "") +
             '<div class="auth-logo">' +
-              '<span class="auth-logo-mark">SQL</span>' +
-              "<div><b>SQL Quest</b><small>" + (isSignup ? "اعمل حسابك وابدأ الرحلة" : "أهلًا بيك تاني 👋") + "</small></div>" +
+              '<span class="auth-logo-mark">LQ</span>' +
+              "<div><b>Learning Quest</b><small>" + (isSignup ? "اعمل حسابك وابدأ الرحلة" : "أهلًا بيك تاني 👋") + "</small></div>" +
             "</div>" +
             '<div class="auth-tabs">' +
               '<button type="button" class="auth-tab' + (isSignup ? "" : " active") + '" data-auth-tab="signin">تسجيل الدخول</button>' +
@@ -1876,7 +2199,7 @@
   function exportProgress() {
     const u = currentUser();
     const payload = {
-      app: "SQL Quest", version: 1, exportedAt: new Date().toISOString(),
+      app: "Learning Quest", version: 1, exportedAt: new Date().toISOString(),
       user: u ? { name: u.name, email: u.email, createdAt: u.createdAt } : { guest: true },
       progress: S
     };
@@ -1901,14 +2224,15 @@
     CODE_STORE = [];
     const u = currentUser();
     const guest = !u;
+    const isPhp = SUBJECT === "php";
     const done = doneCount();
     const lv = levelInfo();
     const rank = rankFor(S.xp);
     const streak = streakInfo();
-    const games = (window.Games && window.Games.list) || [];
+    const games = ((window.Games && window.Games.list) || []).filter(function (g) { return (g.subject || "sql") === SUBJECT; });
     const played = games.filter(function (g) { return (S.gameBest[g.id] || 0) > 0; }).length;
     const quizIds = Object.keys(S.completed || {}).filter(function (id) {
-      return S.completed[id] && S.completed[id].total;
+      return S.completed[id] && S.completed[id].total && FLAT.some(function (f) { return f.lesson.id === id; });
     });
     const quizAvg = quizIds.length ? Math.round(quizIds.reduce(function (sum, id) {
       return sum + (S.completed[id].score / S.completed[id].total) * 100;
@@ -1939,15 +2263,16 @@
     function stat(ico, value, label) {
       return '<div class="stat-card"><span class="stat-ico">' + ico + "</span><div><b>" + value + "</b><span>" + label + "</span></div></div>";
     }
+    const bestExam = examStat().best;
     const stats =
       '<div class="profile-stats">' +
         stat("📘", done + " / " + TOTAL_LESSONS, "درس مكتمل") +
         stat("⚡", fmt(S.xp), "نقطة خبرة XP") +
         stat("🔥", streak + " يوم", "سلسلة نشاط متواصل") +
-        stat("🏆", (S.examBest || 0) + "%", "أفضل امتحان شامل") +
+        stat("🏆", bestExam + "%", "أفضل امتحان شامل") +
         stat("🎯", quizAvg + "%", "متوسط الكويزات") +
         stat("🏁", passedUnitsCount() + " / " + C.units.length, "مراحل معدية") +
-        stat("💻", fmt(S.pgRuns || 0), "استعلام في الملعب") +
+        stat("💻", fmt(isPhp ? (S.phpRuns || 0) : (S.pgRuns || 0)), isPhp ? "سكربت في المختبر" : "استعلام في الملعب") +
       "</div>";
 
     const unitRows = C.units.map(function (uni) {
@@ -1975,10 +2300,10 @@
       { ico: "🌱", t: "الخطوة الأولى", d: "أكمل أول درس", ok: done >= 1 },
       { ico: "📘", t: "على الطريق", d: "أكمل 10 دروس", ok: done >= 10 },
       { ico: "🚀", t: "نص الرحلة", d: "أكمل 20 درس", ok: done >= 20 },
-      { ico: "🎓", t: "خريج SQL Quest", d: "أكمل كل الـ " + TOTAL_LESSONS + " درس + مشاريع وامتحانات المراحل", ok: done >= TOTAL_LESSONS && allUnitsPassed() },
+      { ico: "🎓", t: "خريج " + subjectName() + " Quest", d: "أكمل كل الـ " + TOTAL_LESSONS + " درس + مشاريع وامتحانات المراحل", ok: done >= TOTAL_LESSONS && allUnitsPassed() },
       { ico: "🧩", t: "وحدة كاملة", d: "كمّل وحدة من أولها لآخرها", ok: anyUnitDone },
       { ico: "✅", t: "ضربة معلم", d: "علامة كاملة في كويز", ok: perfectQuiz },
-      { ico: "🏆", t: "امتحان ناري", d: "90% أو أكتر في الامتحان", ok: (S.examBest || 0) >= 90 },
+      { ico: "🏆", t: "امتحان ناري", d: "90% أو أكتر في الامتحان", ok: bestExam >= 90 },
       { ico: "🎮", t: "لاعب محترف", d: "جرّب كل الألعاب", ok: games.length > 0 && played >= games.length },
       { ico: "⚡", t: "جامع الخبرة", d: "اجمع 500 XP", ok: S.xp >= 500 },
       { ico: "🔥", t: "مستمر", d: "3 أيام نشاط متتالية", ok: streak >= 3 }
@@ -2061,6 +2386,15 @@
     document.getElementById("theme-btn").addEventListener("click", function () {
       applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
     });
+    const subjectSelect = document.getElementById("subject-select");
+    if (subjectSelect) {
+      subjectSelect.addEventListener("change", function () {
+        setSubject(subjectSelect.value);
+        const first = FLAT[0] ? FLAT[0].lesson.id : "";
+        go("#/");
+        if (first) toast("تم اختيار مادة " + subjectName() + " 🎓", "good");
+      });
+    }
     const userBtn = document.getElementById("user-btn");
     if (userBtn) {
       userBtn.addEventListener("click", function () {
