@@ -1352,18 +1352,13 @@ body.subject-picker .view { max-width: 1240px; }
 [data-theme="light"] .subject-tag { color: #047857; }
 [data-theme="light"] .subject-cta { background: linear-gradient(135deg,#7c3aed,#4f46e5); }
 
-.checkpoint-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.checkpoint-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .checkpoint-card {
   display: flex; align-items: center; gap: 13px; padding: 17px; border-radius: 16px;
   background: var(--panel); border: 1px solid var(--border); transition: all .2s var(--ease);
 }
 .checkpoint-card:hover { border-color: var(--border-strong); background: var(--panel-2); transform: translateY(-2px); }
 .checkpoint-card.passed { border-color: rgba(52,211,153,.38); background: rgba(52,211,153,.07); }
-.checkpoint-card.skip { border-color: rgba(139,92,246,.32); background: rgba(139,92,246,.05); }
-.checkpoint-card.skip:hover { border-color: rgba(139,92,246,.55); }
-.checkpoint-card.skip .cp-ico { background: rgba(139,92,246,.15); }
-.checkpoint-card.skip.stage-done { border-color: rgba(52,211,153,.38); background: rgba(52,211,153,.07); }
-.checkpoint-card.skip b { color: var(--text); }
 .checkpoint-card .cp-ico { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--panel-2); }
 .checkpoint-card b { display: block; font-size: .92rem; font-weight: 900; }
 .checkpoint-card small { display: block; color: var(--muted); font-size: .72rem; margin-top: 3px; }

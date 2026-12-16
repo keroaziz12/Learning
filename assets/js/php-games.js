@@ -62,8 +62,8 @@
   const OUTPUT = [
     {
       q: "إيه اللي هيطبعه الكود ده؟",
-      code: '<?php\n$name = "طالب";\necho "أهلًا $name";',
-      options: ["أهلًا طالب", "أهلًا $name", "خطأ", "طالب"], answer: 0,
+      code: '<?php\n$name = "كريلس";\necho "أهلًا $name";',
+      options: ["أهلًا كريلس", "أهلًا $name", "خطأ", "كريلس"], answer: 0,
       explain: "المتغير جوه double quotes بيتستبدل بقيمته."
     },
     {
@@ -125,7 +125,7 @@
   const BUGS = [
     {
       q: "فين المشكلة في الكود ده؟",
-      code: '<?php\n$name = "طالب"\necho $name;',
+      code: '<?php\n$name = "كريلس"\necho $name;',
       options: [
         "ناقصة فاصلة منقوطة بعد تعريف المتغير",
         "المتغير لازم يبدأ بحرف كبير",
@@ -169,7 +169,7 @@
     },
     {
       q: "فين المشكلة؟",
-      code: '<?php\nsession_start();\n$_SESSION["user"] = "طالب";\n?>\n<h1><?= $_SESSION["user"] ?></h1>',
+      code: '<?php\nsession_start();\n$_SESSION["user"] = "كريلس";\n?>\n<h1><?= $_SESSION["user"] ?></h1>',
       options: [
         "مفيش مشكلة كبيرة، لكن الأفضل htmlspecialchars عند العرض",
         "session_start لازم تكون في آخر الملف",
