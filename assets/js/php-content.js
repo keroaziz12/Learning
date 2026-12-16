@@ -71,7 +71,7 @@ print("الكلمة الأولى
             p(`<p>كود PHP بيتحط بين علامتين: <code>&lt;?php</code> في البداية و<code>?&gt;</code> في النهاية. تقدر تفتح وتقفل العلامات أكثر من مرة داخل نفس ملف HTML، والسيرفر ينفّذ كل جزء PHP ويسيب HTML زي ما هو.</p>
             <p>فيه اختصار مفيد للطباعة: <code>&lt;?= ... ?&gt;</code> وهو نفسه <code>&lt;?php echo ...; ?&gt;</code>. مفيد جدًا جوه HTML.</p>`),
             code("HTML + PHP", String.raw`<?php
-$name = "كريلس";
+$name = "طالب";
 $year = date("Y");
 ?>
 <!DOCTYPE html>
@@ -103,7 +103,7 @@ $year = date("Y");
           [
             p(`<p>المتغير في PHP بيبدأ بعلامة <code>$</code>، وبيتعمل أول ما تديله قيمة. مش محتاج تعرّف نوعه؛ PHP <b>loosely typed</b> يعني المتغير الواحد ممكن يحمل رقم بعدين نص. كل Statement بينتهي بـ <code>;</code>.</p>`),
             code("متغيرات وأنواع", String.raw`<?php
-$name  = "كريلس";   // string
+$name  = "طالب";   // string
 $age   = 21;        // int
 $price = 99.5;      // float
 $active = true;     // bool
@@ -188,7 +188,7 @@ echo "أهلًا " . htmlspecialchars($name);
             p(`<p>هنبني صفحة بروفايل بتقرأ بيانات من مصفوفة (وممكن بعد كده تيجي من قاعدة بيانات). الهدف إنك تشوف إزاي PHP بتولّد HTML كامل، وإزاي تطلع النص بأمان.</p>`),
             code("profile.php", String.raw`<?php
 $user = [
-  "name" => "كريلس عزيز",
+  "name" => "طالب",
   "role" => "طالب",
   "city" => "القاهرة"
 ];
@@ -338,7 +338,7 @@ function greet(string $name, string $prefix = "أهلًا"): string {
   return $prefix . " " . $name;
 }
 
-echo greet("كريلس");          // أهلًا كريلس
+echo greet("طالب");          // أهلًا طالب
 echo greet("سارة", "مرحبًا"); // مرحبًا سارة
 ?>`),
             tb(["المفهوم", "الشرح"], [
@@ -491,10 +491,10 @@ print_r($fruits);
         l("php-u3l2", "المصفوفات الترابطية والمتعددة", "🗂️", 8,
           "=>، مفاتيح نصية، ومصفوفات جوه مصفوفات — الشكل اللي بيشبه صفوف قاعدة البيانات.",
           [
-            p(`<p>المصفوفة الترابطية بتستخدم مفاتيح نصية بدل الأرقام: <code>["name" => "كريلس", "age" => 21]</code>. ده بيخلي الكود أوضح، وبيشبه صف من جدول في قاعدة البيانات.</p>`),
+            p(`<p>المصفوفة الترابطية بتستخدم مفاتيح نصية بدل الأرقام: <code>["name" => "طالب", "age" => 21]</code>. ده بيخلي الكود أوضح، وبيشبه صف من جدول في قاعدة البيانات.</p>`),
             code("Associative array", String.raw`<?php
 $user = [
-  "name" => "كريلس",
+  "name" => "طالب",
   "age"  => 21,
   "city" => "القاهرة"
 ];
@@ -509,7 +509,7 @@ foreach ($user as $key => $value) {
             p(`<p>المصفوفة المتعددة (multidimensional) هي مصفوفة جوه مصفوفة. أكتر استخدام عملي: قائمة مستخدمين أو منتجات، كل عنصر مصفوفة ترابطية.</p>`),
             code("قائمة مستخدمين", String.raw`<?php
 $users = [
-  ["name" => "كريلس", "role" => "admin"],
+  ["name" => "طالب", "role" => "admin"],
   ["name" => "سارة",  "role" => "editor"],
   ["name" => "Omar",  "role" => "viewer"]
 ];
@@ -578,7 +578,7 @@ while (($key = key($items)) !== null) {
           [
             p(`<p>PHP فيها مكتبة ضخمة لدوال النصوص. أهمها: <code>strlen</code> للطول، <code>trim</code> لحذف المسافات، <code>strtoupper</code> / <code>strtolower</code> للحالة، <code>str_replace</code> للاستبدال، و<code>substr</code> لتقطيع جزء.</p>`),
             code("دوال النصوص", String.raw`<?php
-$name = "  كريلس عزيز  ";
+$name = "  طالب  ";
 $clean = trim($name);
 
 echo strlen($clean);          // عدد البايتات
@@ -702,7 +702,7 @@ function validateUser(array $data): array {
 }
 
 $errors = validateUser([
-  "name" => "كريلس",
+  "name" => "طالب",
   "email" => "user@example.com",
   "phone" => "01012345678"
 ]);
@@ -850,7 +850,7 @@ echo $_COOKIE["theme"] ?? "light";
 session_start();
 
 $_SESSION["user_id"] = 5;
-$_SESSION["name"] = "كريلس";
+$_SESSION["name"] = "طالب";
 
 echo "أهلًا " . htmlspecialchars($_SESSION["name"]);
 
@@ -940,7 +940,7 @@ session_start();
 
 $users = [
   "user@example.com" => [
-    "name" => "كريلس",
+    "name" => "طالب",
     "hash" => password_hash("secret123", PASSWORD_DEFAULT)
   ]
 ];
@@ -1383,7 +1383,7 @@ CREATE TABLE posts (
       { term: "const", ar: "ثابت", def: "طريقة تعريف ثابت وقت الترجمة.", ex: "const MAX = 100;" },
       { term: "Array", ar: "مصفوفة", def: "متغير بيخزن مجموعة قيم مفهرسة.", ex: "[1, 2, 3]" },
       { term: "Indexed Array", ar: "مصفوفة مفهرسة", def: "مصفوفة مفاتيحها أرقام متسلسلة تبدأ من 0.", ex: "$fruits[0]" },
-      { term: "Associative Array", ar: "مصفوفة ترابطية", def: "مصفوفة مفاتيحها نصوص واضحة المعنى.", ex: "[\"name\" => \"كريلس\"]" },
+      { term: "Associative Array", ar: "مصفوفة ترابطية", def: "مصفوفة مفاتيحها نصوص واضحة المعنى.", ex: "[\"name\" => \"طالب\"]" },
       { term: "Multidimensional Array", ar: "مصفوفة متعددة الأبعاد", def: "مصفوفة جوه مصفوفة، مثل قائمة صفوف.", ex: "$users[0][\"name\"]" },
       { term: "foreach", ar: "حلقة المرور", def: "حلقة مخصصة للمرور على عناصر المصفوفة.", ex: "foreach ($arr as $v)" },
       { term: "count", ar: "عدد العناصر", def: "دالة بترجع عدد عناصر المصفوفة.", ex: "count($items)" },

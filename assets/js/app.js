@@ -6,6 +6,73 @@
 
   const COURSES = { sql: window.CONTENT };
   if (window.PHP_CONTENT) COURSES.php = window.PHP_CONTENT;
+  if (window.SAD_CONTENT) COURSES.sad = window.SAD_CONTENT;
+
+  /* Presentation defaults for every subject. A content file can override any
+     of these through its `meta` object (SAD does exactly that). */
+  const META_DEFAULTS = {
+    sql: {
+      id: "sql", name: "SQL", title: "SQL Quest — قواعد البيانات",
+      subtitle: "رحلة قواعد البيانات", icon: "🗄️", color: "#8b5cf6",
+      selectLabel: "🗄️ SQL — قواعد البيانات",
+      kicker: "قواعد البيانات", lab: "sql", labLabel: "مختبر SQL",
+      preview: "assets/images/sql-quest-preview.jpg",
+      description: "رحلة عربية تفاعلية لتعلم RDBMS، ERD، SQL Server، CRUD، SELECT، JOIN، Subqueries، Functions، Stored Procedures، ومشروع متجر.",
+      gamesLabel: "5 ألعاب",
+      gamesBlurb: "خمس ألعاب قصيرة بتغطي أهم المهارات: بناء الاستعلامات، العلاقات، أنواع البيانات، JOINs، وصيد الأخطاء. كل لعبة بتسجل أعلى نتيجة ليك.",
+      examBlurb: "الامتحان بيغطي كل حاجة: التصميم، الأنواع، CRUD، الفلترة، التجميع، JOINs، Subqueries، وSet Operators.",
+      hero: {
+        title: 'اتعلم <span class="grad-text">SQL</span> وقواعد البيانات<br>بطريقة ممتعة وبالعربي',
+        sub: "شرح مبسط لكل مفاهيم قواعد البيانات من الـ PPT، مع أمثلة عملية، أسئلة تفاعلية، 5 ألعاب، ومختبر SQL تشغّل فيه كودك وتشوف النتيجة فورًا.",
+        play: '<a class="btn ghost" href="#/playground">🧪 جرّب SQL دلوقتي</a>',
+        art: '<div class="hero-art" aria-hidden="true">' +
+          '<div class="float-chip one">✅ تعلّم بالتنفيذ</div>' +
+          '<div class="float-chip two">⚡ +XP مع كل إجابة</div>' +
+          '<div class="hero-card table-card">' +
+            '<div class="hc-head"><span class="hc-dot"></span><span class="hc-dot"></span><span class="hc-dot"></span><span>products</span></div>' +
+            '<table class="mini-table"><thead><tr><th>id</th><th>name</th><th>price</th></tr></thead><tbody>' +
+              "<tr><td>1</td><td>Laptop Pro</td><td>1200</td></tr>" +
+              "<tr><td>2</td><td>Mouse</td><td>25.5</td></tr>" +
+              "<tr><td>3</td><td>Keyboard</td><td>95</td></tr>" +
+            "</tbody></table>" +
+          "</div>" +
+          '<div class="hero-card query-card">' +
+            '<div class="hc-head"><span class="hc-dot"></span><span class="hc-dot"></span><span class="hc-dot"></span><span>query.sql</span></div>' +
+            '<div class="mini-code"><span class="k">SELECT</span> name, price<br><span class="k">FROM</span> products<br><span class="k">WHERE</span> price &gt; <span class="s">100</span><br><span class="k">ORDER BY</span> price <span class="k">DESC</span>;</div>' +
+          "</div>" +
+        "</div>"
+      }
+    },
+    php: {
+      id: "php", name: "PHP", title: "PHP Quest — تطوير الويب",
+      subtitle: "تطوير الويب من الصفر", icon: "🐘", color: "#8b5cf6",
+      selectLabel: "🐘 PHP — تطوير الويب",
+      kicker: "تطوير الويب", lab: "php", labLabel: "مختبر PHP",
+      preview: "assets/images/php-quest-preview.svg",
+      description: "من أول سكربت PHP لحد تطبيق ويب آمن: متغيرات، arrays، Regex، فورمات، جلسات، PDO، وحماية من SQL Injection وXSS.",
+      gamesLabel: "3 ألعاب",
+      gamesBlurb: "3 ألعاب قصيرة بتغطي أساسيات PHP: المفاهيم، توقّع المخرجات، وصيد أخطاء الكود. كل لعبة بتسجل أعلى نتيجة ليك.",
+      examBlurb: "الامتحان بيغطي كل حاجة: المتغيرات والأنواع، الشروط والحلقات، الدوال، المصفوفات والنصوص، Regex، الفورمات والجلسات، PDO، والأمان.",
+      hero: {
+        title: 'اتعلم <span class="grad-text">PHP</span> وطوّر ويب<br>بطريقة ممتعة وبالعربي',
+        sub: "من أول سكربت لحد تطبيق ويب آمن: متغيرات، شروط، دوال، مصفوفات، Regex، فورمات، جلسات، PDO، وحماية من SQL Injection وXSS — مع أمثلة عملية و3 ألعاب.",
+        play: '<a class="btn ghost" href="#/playground">🧪 افتح مختبر PHP</a>',
+        art: '<div class="hero-art" aria-hidden="true">' +
+          '<div class="float-chip one">✅ تعلّم بالتنفيذ</div>' +
+          '<div class="float-chip two">⚡ +XP مع كل إجابة</div>' +
+          '<div class="hero-card table-card">' +
+            '<div class="hc-head"><span class="hc-dot"></span><span class="hc-dot"></span><span class="hc-dot"></span><span>profile.php</span></div>' +
+            '<div class="mini-code"><span class="k">&lt;?php</span><br><span class="k">$name</span> = <span class="s">"طالب"</span>;<br><span class="k">echo</span> <span class="s">"أهلًا $name"</span>;<br><span class="k">?&gt;</span></div>' +
+          "</div>" +
+          '<div class="hero-card query-card">' +
+            '<div class="hc-head"><span class="hc-dot"></span><span class="hc-dot"></span><span class="hc-dot"></span><span>browser</span></div>' +
+            '<div class="mini-code"><span class="s">أهلًا طالب</span><br><span class="c">&lt;!-- المتصفح بيشوف الناتج بس --&gt;</span></div>' +
+          "</div>" +
+        "</div>"
+      }
+    }
+  };
+
 
   let SUBJECT = "sql";
   let C = COURSES.sql;
@@ -32,6 +99,9 @@
     createdAt: null, unitProgress: {}
   };
   const UNIT_PASS_PCT = (window.UNIT_ASSESSMENTS && window.UNIT_ASSESSMENTS.passPct) || 85;
+  /* Skip-stage exam: a comprehensive exam on a whole stage that lets you skip it. */
+  const UNIT_SKIP_QUESTIONS = 30;   // عدد أسئلة الامتحان الشامل لتخطي المرحلة
+  const UNIT_SKIP_PASS_PCT = 90;    // نسبة النجاح المطلوبة لتخطي المرحلة
   function currentUser() { return (window.Auth && window.Auth.current()) || null; }
   function progressKey() { return window.Auth ? window.Auth.progressKey() : KEY; }
 
@@ -64,11 +134,9 @@
   C = COURSES[SUBJECT] || COURSES.sql;
 
   function subjectMeta(key) {
-    const course = COURSES[key || SUBJECT] || COURSES.sql;
-    return course.meta || {
-      id: key || "sql", name: "SQL", title: "SQL Quest — قواعد البيانات",
-      subtitle: "رحلة قواعد البيانات", icon: "🗄️", color: "#8b5cf6"
-    };
+    const k = key || SUBJECT;
+    const course = COURSES[k] || COURSES.sql;
+    return Object.assign({}, META_DEFAULTS[k] || META_DEFAULTS.sql, course.meta || {});
   }
   function subjectName(key) { return subjectMeta(key).name || "SQL"; }
   function subjectTitle(key) { return subjectMeta(key).title || "SQL Quest"; }
@@ -325,13 +393,26 @@
     }).join("");
 
     const sel = document.getElementById("subject-select");
-    if (sel) sel.value = SUBJECT;
+    if (sel) {
+      const keys = Object.keys(COURSES);
+      const sig = keys.join("|");
+      if (sel.getAttribute("data-sig") !== sig) {
+        sel.innerHTML = keys.map(function (k) {
+          const m = subjectMeta(k);
+          return '<option value="' + k + '">' + esc(m.selectLabel || ((m.icon || "") + " " + m.name)) + "</option>";
+        }).join("");
+        sel.setAttribute("data-sig", sig);
+      }
+      sel.value = SUBJECT;
+    }
+    const meta = subjectMeta();
     const pg = document.getElementById("nav-playground");
-    if (pg) pg.innerHTML = '<span class="nav-ico">🧪</span> مختبر ' + subjectName();
+    if (pg) {
+      pg.style.display = meta.lab ? "" : "none";
+      pg.innerHTML = '<span class="nav-ico">🧪</span> ' + esc(meta.labLabel || ("مختبر " + subjectName()));
+    }
     const games = document.getElementById("nav-games");
     if (games) games.innerHTML = '<span class="nav-ico">🎮</span> ألعاب ' + subjectName();
-
-    const meta = subjectMeta();
     const mark = document.getElementById("brand-mark");
     const name = document.getElementById("brand-name");
     const sub = document.getElementById("brand-sub");
@@ -357,7 +438,7 @@
     let target = null;
     if (routeName === "choose") target = document.querySelector('.nav-link[data-route="choose"]');
     else if (routeName === "unit" && id) target = document.querySelector('.nav-link[data-unit="' + id + '"]');
-    else if ((routeName === "unit-project" || routeName === "unit-exam") && id) target = document.querySelector('.nav-link[data-unit="' + id + '"]');
+    else if ((routeName === "unit-project" || routeName === "unit-exam" || routeName === "unit-skip") && id) target = document.querySelector('.nav-link[data-unit="' + id + '"]');
     else if (routeName === "lesson" && id) {
       const f = findLesson(id);
       if (f) target = document.querySelector('.nav-link[data-unit="' + f.unit.id + '"]');
@@ -390,7 +471,7 @@
     document.body.classList.toggle("subject-picker", name === "choose");
 
     // Any route that carries a unit/lesson id also carries its subject.
-    if (id && (name === "unit" || name === "lesson" || name === "unit-project" || name === "unit-exam")) {
+    if (id && (name === "unit" || name === "lesson" || name === "unit-project" || name === "unit-exam" || name === "unit-skip")) {
       const key = subjectOf(id);
       if (key !== SUBJECT) { setSubject(key, { skipChrome: true }); changed = true; }
     }
@@ -424,7 +505,15 @@
       const u = findUnit(id); title = "امتحان المرحلة";
       if (!unitUnlocked(u)) renderLockedUnit(u); else renderUnitExam(u);
     }
-    else if (name === "playground") { title = SUBJECT === "php" ? "مختبر PHP" : "مختبر SQL"; renderPlayground(); }
+    else if (name === "unit-skip" && findUnit(id)) {
+      const u = findUnit(id); title = "تخطي المرحلة — امتحان شامل";
+      if (!unitUnlocked(u)) renderLockedUnit(u); else renderUnitSkip(u);
+    }
+    else if (name === "playground") {
+      const meta = subjectMeta();
+      title = meta.lab ? (meta.labLabel || ("مختبر " + subjectName())) : "المختبر";
+      renderPlayground();
+    }
     else if (name === "games") { title = "ألعاب " + subjectName(); renderGames(); }
     else if (name === "game") {
       const gdef = (window.Games && window.Games.list.find(function (g) { return g.id === id; }));
@@ -581,6 +670,7 @@
   }
   function unitProjectPassed(unit) { return !!progressForUnit(unit && unit.id).projectPassed; }
   function unitExamPassed(unit) { return !!progressForUnit(unit && unit.id).examPassed; }
+  function unitSkipped(unit) { return !!progressForUnit(unit && unit.id).skipped; }
   function unitPassed(unit) { return unitProjectPassed(unit) && unitExamPassed(unit); }
   function unitUnlocked(unit) {
     if (!unit) return false;
@@ -615,6 +705,9 @@
         "</div>" +
         '<div class="result-actions" style="margin-top:18px">' +
           (prev && prevDone ? "" : '<a class="btn primary" href="' + (prev ? "#/unit/" + prev.id : "#/choose") + '">روح المرحلة اللي قبلها ←</a>') +
+          (prev && !prevDone && unitUnlocked(prev)
+            ? '<a class="btn primary" href="#/unit-skip/' + prev.id + '">أو تخطّي المرحلة اللي قبلها بامتحان شامل</a><p class="muted" style="flex-basis:100%;font-size:.78rem;margin:0">' + UNIT_SKIP_QUESTIONS + ' سؤال · نسبة النجاح ' + UNIT_SKIP_PASS_PCT + '%</p>'
+            : "") +
           '<a class="btn ghost" href="#/choose">اختيار المادة</a>' +
         "</div>" +
       "</div>";
@@ -639,23 +732,21 @@
       const course = COURSES[key];
       const st = statsOf(course);
       const meta = subjectMeta(key);
-      const isPhp = key === "php";
-      const img = isPhp ? "assets/images/php-quest-preview.svg" : "assets/images/sql-quest-preview.jpg";
-      const tag = key === SUBJECT ? "المادة الحالية" : (isPhp ? "جديد" : "متاح");
+      const img = meta.preview || "assets/images/sql-quest-preview.jpg";
+      const tag = key === SUBJECT ? "المادة الحالية" : (meta.isNew ? "جديد" : "متاح");
+      const gamesLine = (meta.gamesLabel || "ألعاب") + (meta.lab ? " + " + (meta.labLabel || "مختبر") : "");
       return '<a class="subject-card ' + extraClass + (key === SUBJECT ? " active-subject" : "") + '" href="#/lesson/' + st.first + '" style="--sc:' + meta.color + '">' +
         '<span class="subject-preview">' +
           '<img src="' + img + '" alt="معاينة ' + esc(meta.title) + '" loading="lazy" />' +
         "</span>" +
         '<span class="subject-card-body">' +
           '<span class="subject-tag">' + tag + '</span>' +
-          '<span class="subject-kicker">' + (isPhp ? "تطوير الويب" : "قواعد البيانات") + '</span>' +
+          '<span class="subject-kicker">' + esc(meta.kicker || "") + '</span>' +
           "<h2>" + esc(meta.title) + "</h2>" +
-          "<p>" + (isPhp
-            ? "من أول سكربت PHP لحد تطبيق ويب آمن: متغيرات، arrays، Regex، فورمات، جلسات، PDO، وحماية من SQL Injection وXSS."
-            : "رحلة عربية تفاعلية لتعلم RDBMS، ERD، SQL Server، CRUD، SELECT، JOIN، Subqueries، Functions، Stored Procedures، ومشروع متجر.") + "</p>" +
+          "<p>" + esc(meta.description || "") + "</p>" +
           '<ul class="subject-points">' +
             "<li>" + st.lessons + " درس + " + st.questions + " سؤال</li>" +
-            "<li>" + (isPhp ? "3 ألعاب + مختبر PHP" : "5 ألعاب + مختبر SQL") + "</li>" +
+            "<li>" + esc(gamesLine) + "</li>" +
             "<li>مشروع وامتحان بعد كل مرحلة</li>" +
           "</ul>" +
           '<span class="subject-cta">' + (key === SUBJECT ? "كمّل التعلم" : "ادخل وابدأ") + ' <span aria-hidden="true">←</span></span>' +
@@ -676,7 +767,7 @@
           "</div>" +
         "</section>" +
         '<div class="subject-grid">' + keys.map(function (k, i) { return card(k, i === 0 ? "featured" : ""); }).join("") + "</div>" +
-        '<p class="subject-note">المادتين متاحتين دلوقتي: SQL وقواعد البيانات، وPHP وتطوير الويب. تقدر تبدّل بينهم من القائمة الجانبية في أي وقت.</p>' +
+        '<p class="subject-note">المواد المتاحة دلوقتي: ' + keys.map(function (k) { return esc(subjectMeta(k).kicker || subjectName(k)); }).join("، ") + '. تقدر تبدّل بينهم من القائمة الجانبية في أي وقت.</p>' +
       "</div>";
   }
 
@@ -692,45 +783,14 @@
     const myGames = games.filter(function (g) { return (g.subject || "sql") === SUBJECT; });
     const user = currentUser();
     const firstName = user ? String(user.name).split(/\s+/)[0] : "";
-    const isPhp = SUBJECT === "php";
-    const heroTitle = isPhp
-      ? 'اتعلم <span class="grad-text">PHP</span> وطوّر ويب<br>بطريقة ممتعة وبالعربي'
-      : 'اتعلم <span class="grad-text">SQL</span> وقواعد البيانات<br>بطريقة ممتعة وبالعربي';
-    const heroSub = isPhp
-      ? "من أول سكربت لحد تطبيق ويب آمن: متغيرات، شروط، دوال، مصفوفات، Regex، فورمات، جلسات، PDO، وحماية من SQL Injection وXSS — مع أمثلة عملية و3 ألعاب."
-      : "شرح مبسط لكل مفاهيم قواعد البيانات من الـ PPT، مع أمثلة عملية، أسئلة تفاعلية، 5 ألعاب، ومختبر SQL تشغّل فيه كودك وتشوف النتيجة فورًا.";
-    const heroPlay = isPhp
-      ? '<a class="btn ghost" href="#/playground">🧪 افتح مختبر PHP</a>'
-      : '<a class="btn ghost" href="#/playground">🧪 جرّب SQL دلوقتي</a>';
-    const heroArt = isPhp
-      ? '<div class="hero-art" aria-hidden="true">' +
-          '<div class="float-chip one">✅ تعلّم بالتنفيذ</div>' +
-          '<div class="float-chip two">⚡ +XP مع كل إجابة</div>' +
-          '<div class="hero-card table-card">' +
-            '<div class="hc-head"><span class="hc-dot"></span><span class="hc-dot"></span><span class="hc-dot"></span><span>profile.php</span></div>' +
-            '<div class="mini-code"><span class="k">&lt;?php</span><br><span class="k">$name</span> = <span class="s">"كريلس"</span>;<br><span class="k">echo</span> <span class="s">"أهلًا $name"</span>;<br><span class="k">?&gt;</span></div>' +
-          "</div>" +
-          '<div class="hero-card query-card">' +
-            '<div class="hc-head"><span class="hc-dot"></span><span class="hc-dot"></span><span class="hc-dot"></span><span>browser</span></div>' +
-            '<div class="mini-code"><span class="s">أهلًا كريلس</span><br><span class="c">&lt;!-- المتصفح بيشوف الناتج بس --&gt;</span></div>' +
-          "</div>" +
-        "</div>"
-      : '<div class="hero-art" aria-hidden="true">' +
-          '<div class="float-chip one">✅ تعلّم بالتنفيذ</div>' +
-          '<div class="float-chip two">⚡ +XP مع كل إجابة</div>' +
-          '<div class="hero-card table-card">' +
-            '<div class="hc-head"><span class="hc-dot"></span><span class="hc-dot"></span><span class="hc-dot"></span><span>products</span></div>' +
-            '<table class="mini-table"><thead><tr><th>id</th><th>name</th><th>price</th></tr></thead><tbody>' +
-              "<tr><td>1</td><td>Laptop Pro</td><td>1200</td></tr>" +
-              "<tr><td>2</td><td>Mouse</td><td>25.5</td></tr>" +
-              "<tr><td>3</td><td>Keyboard</td><td>95</td></tr>" +
-            "</tbody></table>" +
-          "</div>" +
-          '<div class="hero-card query-card">' +
-            '<div class="hc-head"><span class="hc-dot"></span><span class="hc-dot"></span><span class="hc-dot"></span><span>query.sql</span></div>' +
-            '<div class="mini-code"><span class="k">SELECT</span> name, price<br><span class="k">FROM</span> products<br><span class="k">WHERE</span> price &gt; <span class="s">100</span><br><span class="k">ORDER BY</span> price <span class="k">DESC</span>;</div>' +
-          "</div>" +
-        "</div>";
+    const meta = subjectMeta();
+    const hero = meta.hero || {};
+    const heroTitle = hero.title || ('اتعلم <span class="grad-text">' + esc(meta.name) + '</span><br>بطريقة ممتعة وبالعربي');
+    const heroSub = hero.sub || meta.description || "";
+    const heroPlay = hero.play || (meta.lab
+      ? '<a class="btn ghost" href="#/playground">🧪 افتح ' + esc(meta.labLabel || ("مختبر " + subjectName())) + '</a>'
+      : '<a class="btn ghost" href="#/games">🎮 افتح الألعاب</a>');
+    const heroArt = hero.art || "";
 
     const guestBanner = !user
       ? '<div class="home-auth"><span class="ha-ico">👤</span><div><b>افتح ملفك الشخصي واحفظ تقدمك</b>' +
@@ -845,13 +905,16 @@
       }).join("") + "</div>" +
 
       '<div class="stage-checkpoints" id="stage-checkpoints">' +
-        '<div class="section-head"><div><h2>اختبار ومشروع المرحلة</h2><p>لازم تخلص الاتنين بنسبة ' + UNIT_PASS_PCT + '% على الامتحان + مشروع صح عشان تفتح المرحلة اللي بعدها.</p></div></div>' +
+        '<div class="section-head"><div><h2>اختبار ومشروع المرحلة</h2><p>لازم تخلص الاتنين بنسبة ' + UNIT_PASS_PCT + '% على الامتحان + مشروع صح عشان تفتح المرحلة اللي بعدها. أو انت ممكن <b>تخطي المرحلة</b> لو عايز بامتحان شامل عليها <b>' + UNIT_SKIP_QUESTIONS + ' سؤال</b> نسبة نجاحه <b>' + UNIT_SKIP_PASS_PCT + '%</b>.</p></div></div>' +
         '<div class="checkpoint-grid">' +
           '<a class="checkpoint-card project' + (unitProjectPassed(u) ? " passed" : "") + '" href="#/unit-project/' + u.id + '">' +
             '<span class="cp-ico">🛠️</span><div><b>مشروع المرحلة</b><small>' + (unitProjectPassed(u) ? "اتقدم — ممكن تراجعه" : "سلّم حل واختبره") + '</small></div><span class="cp-status">' + (unitProjectPassed(u) ? "✓" : "←") + '</span>' +
           "</a>" +
           '<a class="checkpoint-card exam' + (unitExamPassed(u) ? " passed" : "") + '" href="#/unit-exam/' + u.id + '">' +
             '<span class="cp-ico">🏆</span><div><b>امتحان المرحلة</b><small>' + (unitExamPassed(u) ? "معدي بنسبة " + (progressForUnit(u.id).examBest || 0) + "%" : "مطلوب " + UNIT_PASS_PCT + "%") + '</small></div><span class="cp-status">' + (unitExamPassed(u) ? "✓" : "←") + '</span>' +
+          "</a>" +
+          '<a class="checkpoint-card skip' + (unitSkipped(u) ? " passed" : "") + (unitPassed(u) ? " stage-done" : "") + '" href="#/unit-skip/' + u.id + '">' +
+            '<span class="cp-ico">🚀</span><div><b>تخطي المرحلة</b><small>' + (unitSkipped(u) ? "اتخطّت بامتحان شامل بنسبة " + (progressForUnit(u.id).skipExamBest || progressForUnit(u.id).examBest || 0) + "%" : (unitPassed(u) ? "المرحلة خلصت — ممكن مراجعة بامتحان شامل" : "امتحان شامل على المرحلة كلها")) + '</small></div><span class="cp-status">' + (unitPassed(u) ? "✓" : "←") + '</span>' +
           "</a>" +
         "</div>" +
       "</div>";
@@ -1082,7 +1145,13 @@
     const checks = savedChecks.length ? savedChecks : requirements.map(function (r) { return { label: r, ok: false, pending: true }; });
     const submitted = !!prog.projectSubmitted;
     const passed = !!prog.projectPassed;
-    const resultPassed = submitted ? checks.length > 0 && checks.every(function (c) { return c.ok; }) : passed;
+    /* Once projectPassed is set (e.g. by the skip-stage exam), an older failed
+       attempt's checks must not contradict it. */
+    const resultPassed = passed ? true : (submitted ? checks.length > 0 && checks.every(function (c) { return c.ok; }) : passed);
+    const projectSkipped = passed && !!prog.projectSkipped;
+    const checksToShow = projectSkipped
+      ? [{ label: "تم تخطي المشروع بامتحان شامل على المرحلة كلها", ok: true }]
+      : checks;
     const error = prog.projectError || "";
 
     view.innerHTML =
@@ -1115,7 +1184,7 @@
                   '<h3>' + (resultPassed ? "المشروع اتقبل ✅" : "المشروع محتاج تعديل ❌") + "</h3>" +
                   '<p>' + (passed ? "خلاص تقدر تخش امتحان المرحلة." : "راجع النقاط الناقصة وحاول تاني.") + "</p>" +
                   (error ? '<div class="pg-error" style="margin-top:10px"><b>خطأ:</b> ' + esc(error) + "</div>" : "") +
-                  '<ul class="check-list results">' + checks.map(function (c) {
+                  '<ul class="check-list results">' + checksToShow.map(function (c) {
                     return '<li class="' + (c.ok ? "ok" : c.pending ? "pending" : "bad") + '"><span>' + (c.ok ? "✓" : c.pending ? "○" : "✘") + "</span>" + esc(c.label) + "</li>";
                   }).join("") + "</ul>" +
                   (passed ? '<div class="result-actions" style="margin-top:14px"><a class="btn primary" href="#/unit-exam/' + unit.id + '">ابدأ امتحان المرحلة ←</a></div>' : "") +
@@ -1298,6 +1367,216 @@
     document.getElementById("unit-exam-again").addEventListener("click", function () { renderUnitExam(unit); });
   }
 
+  /* ----------------------------- skip-stage exam ----------------------------- */
+  /* امتحان شامل على المرحلة كلها لتخطي المرحلة:
+     - 30 سؤال
+     - نسبة النجاح 90%
+     لو اجتيازته، بيعتبر المشروع + امتحان المرحلة + دروس المرحلة مكتملة (skipped)
+     وبيفتح المرحلة اللي بعدها. */
+  function unitSkipPool(unit) {
+    const pool = [];
+    function addQ(q, src) {
+      if (!q || !q.q || !Array.isArray(q.options) || q.options.length < 2) return;
+      const order = shuffle(q.options.map(function (_, idx) { return idx; }));
+      pool.push({
+        q: q.q,
+        options: order.map(function (i) { return q.options[i]; }),
+        answer: order.indexOf(q.answer),
+        explain: q.explain || "",
+        src: src || unit.title
+      });
+    }
+    (unit.lessons || []).forEach(function (l) {
+      (l.quiz || []).forEach(function (q) { addQ(q, l.title); });
+    });
+    /* بنوك أسئلة إضافية اختيارية للمرحلة (بتستخدمها وحدة SAD مثلًا) عشان
+       امتحان التخطي يوصل لـ 30 سؤال من غير ما يكرر أسئلة الدروس. */
+    (unit.skipExtra || []).forEach(function (q) { addQ(q, "أسئلة إضافية — " + unit.title); });
+    return pool;
+  }
+  function pickSkipQuestions(unit, wanted) {
+    const pool = shuffle(unitSkipPool(unit));
+    if (!pool.length) return [];
+    const picked = pool.slice(0, wanted);
+    /* لو أسئلة المرحلة أقل من المطلوب، نكمّل من الأسئلة المتاحة (امتحان شامل على اللي موجود). */
+    let i = 0;
+    while (picked.length < wanted) { picked.push(pool[i % pool.length]); i++; }
+    return shuffle(picked).slice(0, wanted);
+  }
+  function markUnitSkipped(unit, pct, correct, total) {
+    const prog = progressForUnit(unit.id);
+    const patch = {
+      projectPassed: true,
+      projectSkipped: prog.projectSkipped || !prog.projectPassed,
+      examPassed: true,
+      examBest: Math.max(prog.examBest || 0, pct),
+      examBestCorrect: Math.max(prog.examBestCorrect || 0, correct),
+      examAt: Date.now(),
+      skipped: true,
+      skippedViaExam: true,
+      skippedAt: Date.now(),
+      skippedBest: Math.max(prog.skippedBest || prog.skipExamBest || 0, pct),
+      skipExamBest: Math.max(prog.skipExamBest || prog.skippedBest || 0, pct),
+      skipExamTotal: total,
+      skipExamCorrect: Math.max(prog.skipExamCorrect || 0, correct)
+    };
+    saveUnitProgress(unit, patch);
+    /* التخطي بيعتبر دروس المرحلة اتغطت، من غير ما نخترع نتائج كويز لكل درس. */
+    if (!S.completed || typeof S.completed !== "object") S.completed = {};
+    (unit.lessons || []).forEach(function (l) {
+      if (S.completed[l.id]) return;
+      S.completed[l.id] = { score: 0, total: 0, at: Date.now(), skipped: true, via: "unit-skip-exam" };
+    });
+    S.lastLesson = (unit.lessons && unit.lessons.length) ? unit.lessons[unit.lessons.length - 1].id : S.lastLesson;
+    save();
+    updateChrome();
+  }
+  function renderUnitSkip(unit) {
+    let questions = [], idx = 0, answers = [], submitted = false, lastResult = null;
+    const totalWanted = UNIT_SKIP_QUESTIONS;
+    const passPct = UNIT_SKIP_PASS_PCT;
+
+    function intro() {
+      const available = unitSkipPool(unit).length;
+      view.innerHTML =
+        '<div class="assessment-page exam-shell fade-in">' +
+          '<div class="crumb"><a href="#/unit/' + unit.id + '">' + esc(unit.title) + '</a><span class="sep">/</span><span>تخطي المرحلة</span></div>' +
+          '<section class="assessment-hero exam">' +
+            '<span class="eyebrow">🚀 تخطي المرحلة — امتحان شامل</span>' +
+            "<h1>" + esc(unit.title) + "</h1>" +
+            '<p class="lead">عايز تخطي المرحلة دي؟ ادخل على امتحان شامل عليها كلها. لو جبت <b>' + passPct + '%</b> أو أكتر، المرحلة بتتفتح وبتبقى مكتملة من غير ما تعمل الدروس والمشروع. ممكن تعيد المحاولة.</p>' +
+            '<div class="lesson-meta">' +
+              '<span class="chip">' + totalWanted + " سؤال</span>" +
+              '<span class="chip">' + passPct + '% نسبة النجاح</span>' +
+              '<span class="chip">' + available + ' سؤال متاح في المرحلة</span>' +
+              '<span class="chip' + (unitPassed(unit) ? " done" : "") + '">' + (unitPassed(unit) ? "المرحلة معدية" : "لسه") + "</span>" +
+            "</div>" +
+          "</section>" +
+          '<div class="exam-card"><div class="game-intro">' +
+            '<span class="gi-ico">📋</span><h2>شروط تخطي المرحلة</h2>' +
+            '<div class="rules">' +
+              '<div class="rule"><span>✔</span><span>' + totalWanted + ' سؤال شامل من دروس المرحلة كلها.</span></div>' +
+              '<div class="rule"><span>✔</span><span>لازم ' + passPct + '% أو أكتر للنجاح.</span></div>' +
+              '<div class="rule"><span>✔</span><span>لو نجحت، المشروع + امتحان المرحلة + الدروس بتتحسب مكتملة (تخطي).</span></div>' +
+              '<div class="rule"><span>✔</span><span>لو ما نجحتش، تقدر تذاكر الدروس العادية أو تجرب تاني.</span></div>' +
+              '<div class="rule"><span>✔</span><span>الأسئلة بتتخلط عشوائيًا في كل محاولة.</span></div>' +
+            "</div>" +
+            '<button class="btn primary" id="unit-skip-start">ابدأ الامتحان الشامل ←</button>' +
+            '<a class="btn ghost" href="#/unit/' + unit.id + '" style="margin-inline-start:8px">رجوع للمرحلة</a>' +
+          "</div></div>" +
+        "</div>";
+      document.getElementById("unit-skip-start").addEventListener("click", start);
+    }
+
+    function start() {
+      questions = pickSkipQuestions(unit, totalWanted);
+      answers = new Array(questions.length).fill(null);
+      idx = 0;
+      submitted = false;
+      lastResult = null;
+      if (!questions.length) {
+        view.innerHTML = '<div class="locked-stage fade-in"><div class="locked-ico">🫙</div><h1>مفيش أسئلة متاحة</h1><p>المرحلة دي لسه ما فيهاش أسئلة للامتحان الشامل.</p><a class="btn primary" href="#/unit/' + unit.id + '">رجوع للمرحلة</a></div>';
+        return;
+      }
+      draw();
+    }
+
+    function draw() {
+      const q = questions[idx];
+      view.innerHTML =
+        '<div class="assessment-page exam-shell">' +
+          '<div class="exam-head"><div><h1>🚀 امتحان شامل — تخطي المرحلة</h1><p>' + esc(unit.title) + "</p></div>" +
+            '<div class="exam-timer">سؤال ' + (idx + 1) + " من " + questions.length + "</div></div>" +
+          '<div class="exam-card">' +
+            '<div class="exam-progress-row"><span>التقدم</span><span>' + Math.round((idx / questions.length) * 100) + '%</span></div>' +
+            '<div class="quiz-track"><i style="width:' + Math.round((idx / questions.length) * 100) + '%"></i></div>' +
+            '<div class="quiz-q">' + esc(q.q) + "</div>" +
+            '<div class="options" id="unit-skip-options">' + q.options.map(function (o, i) {
+              return '<button class="option' + (answers[idx] === i ? " selected" : "") + '" data-opt="' + i + '">' +
+                '<span class="opt-letter">' + ["أ", "ب", "ج", "د"][i] + "</span><span>" + esc(o) + "</span></button>";
+            }).join("") + "</div>" +
+            '<div class="quiz-foot"><span class="hint">' + esc(q.src || unit.title) + "</span>" +
+              '<button class="btn primary" id="unit-skip-next"' + (answers[idx] === null ? " disabled" : "") + ">" +
+                (idx === questions.length - 1 ? "إنهاء الامتحان" : "السؤال التالي ←") + "</button></div>" +
+          "</div>" +
+        "</div>";
+      document.querySelectorAll("#unit-skip-options .option").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const i = Number(btn.getAttribute("data-opt"));
+          answers[idx] = i;
+          document.querySelectorAll("#unit-skip-options .option").forEach(function (b) { b.classList.toggle("selected", b === btn); });
+          const nx = document.getElementById("unit-skip-next");
+          if (nx) nx.disabled = false;
+        });
+      });
+      document.getElementById("unit-skip-next").addEventListener("click", function () {
+        if (answers[idx] === null) return;
+        if (idx === questions.length - 1) finish();
+        else { idx++; draw(); }
+      });
+    }
+
+    function finish() {
+      let correct = 0;
+      questions.forEach(function (q, i) { if (answers[i] === q.answer) correct++; });
+      const total = questions.length || 1;
+      const pct = Math.round((correct / total) * 100);
+      const passed = pct >= passPct;
+      const wasPassed = unitPassed(unit);
+      submitted = true;
+      lastResult = { correct: correct, total: total, pct: pct, passed: passed };
+      if (passed) {
+        markUnitSkipped(unit, pct, correct, total);
+        if (!wasPassed) { awardXP(50); toast("تم تخطي المرحلة +50 XP 🚀", "good"); }
+        else toast("الامتحان الشامل معدي بنسبة " + pct + "% ✅", "good");
+      } else {
+        /* نحفظ أعلى نتيجة في الامتحان الشامل من غير ما نغيّر حالة المرحلة. */
+        const prog = progressForUnit(unit.id);
+        saveUnitProgress(unit, {
+          skipExamBest: Math.max(prog.skipExamBest || 0, pct),
+          skippedBest: Math.max(prog.skippedBest || 0, pct),
+          skipExamAttempts: (prog.skipExamAttempts || 0) + 1
+        });
+        toast("لازم " + passPct + "% عشان تخطي المرحلة — جرّب تاني", "bad");
+      }
+      renderUnitSkipResult(unit, lastResult, questions, answers);
+      void submitted;
+    }
+
+    intro();
+  }
+  function renderUnitSkipResult(unit, result, questions, answers) {
+    const passed = result.passed;
+    const unitPos = C.units.indexOf(unit);
+    const nextUnit = C.units[unitPos + 1];
+    const stageDone = unitPassed(unit);
+    view.innerHTML =
+      '<div class="assessment-page exam-shell"><div class="exam-card"><div class="exam-result">' +
+        '<div class="er-score">' + result.pct + '%</div>' +
+        "<h2>" + (passed ? "تم تخطي المرحلة ✅" : "لسه مش معدي ❌") + "</h2>" +
+        "<p>أجبت صح على " + result.correct + " من " + result.total + ". المطلوب " + UNIT_SKIP_PASS_PCT + '%. ' +
+          (passed ? "المرحلة كلها اتحسبت مكتملة (تخطي) وفتحت اللي بعدها." : "راجع الشرح تحت، أو ذاكر الدروس والمشروع العاديين، وحاول تاني.") + "</p>" +
+        '<div class="result-actions" style="margin-top:16px">' +
+          '<button class="btn ghost" id="unit-skip-again">امتحان شامل جديد</button>' +
+          '<a class="btn ghost" href="#/unit/' + unit.id + '">المرحلة</a>' +
+          (passed && nextUnit ? '<a class="btn primary" href="#/unit/' + nextUnit.id + '">المرحلة التالية ←</a>' : "") +
+          (passed && !nextUnit && stageDone ? '<a class="btn primary" href="#/exam">الامتحان الشامل 🏆</a>' : "") +
+          (!passed ? '<a class="btn primary" href="#/unit/' + unit.id + '">الدروس والمشروع</a>' : "") +
+        "</div>" +
+        '<div class="review-list">' + questions.map(function (q, i) {
+          const ok = answers[i] === q.answer;
+          const user = answers[i] === null ? "لم تجب" : q.options[answers[i]];
+          return '<div class="review-item' + (ok ? "" : " bad") + '">' +
+            '<div class="ri-q">' + (i + 1) + ". " + esc(q.q) + "</div>" +
+            '<div class="ri-a">✔ الصح: ' + esc(q.options[q.answer]) + "</div>" +
+            (ok ? "" : '<div class="ri-w">✘ إجابتك: ' + esc(user) + "</div>") +
+            (q.explain ? '<div class="ri-e">' + esc(q.explain) + "</div>" : "") +
+          "</div>";
+        }).join("") + "</div>" +
+      "</div></div></div>";
+    document.getElementById("unit-skip-again").addEventListener("click", function () { renderUnitSkip(unit); });
+  }
+
   /* ----------------------------- global exam lock ----------------------------- */
   function renderExamLocked() {
     const remaining = C.units.filter(function (u) { return !unitPassed(u); });
@@ -1336,8 +1615,8 @@
   const PHP_LAB = [
     {
       t: "الطباعة والمتغيرات",
-      code: '<?php\n$name = "كريلس";\n$age = 21;\n\necho "أهلًا $name";\necho "\\nالعمر: $age";',
-      out: "أهلًا كريلس\nالعمر: 21",
+      code: '<?php\n$name = "طالب";\n$age = 21;\n\necho "أهلًا $name";\necho "\\nالعمر: $age";',
+      out: "أهلًا طالب\nالعمر: 21",
       note: "double quotes بتعمل interpolation للمتغير، وsingle quotes بتطبع النص حرفيًا."
     },
     {
@@ -1373,7 +1652,7 @@
     {
       t: "فورم POST",
       code: '<?php\n$name = trim($_POST["name"] ?? "");\n\nif ($_SERVER["REQUEST_METHOD"] === "POST" && $name !== "") {\n  echo "أهلًا " . htmlspecialchars($name);\n} else {\n  echo "اكتب اسمك في الفورم";\n}',
-      out: "اكتب اسمك في الفورم   (لو مفيش POST)\nأهلًا كريلس        (لو اتبعت name=كريلس)",
+      out: "اكتب اسمك في الفورم   (لو مفيش POST)\nأهلًا طالب        (لو اتبعت name=طالب)",
       note: "أي مدخل من المستخدم لازم يتحقق ويتطبع بـ htmlspecialchars."
     },
     {
@@ -1384,8 +1663,8 @@
     },
     {
       t: "جلسة تسجيل دخول",
-      code: '<?php\nsession_start();\n\n$_SESSION["user"] = "كريلس";\n\nif (isset($_SESSION["user"])) {\n  echo "أهلًا " . htmlspecialchars($_SESSION["user"]);\n}',
-      out: "أهلًا كريلس",
+      code: '<?php\nsession_start();\n\n$_SESSION["user"] = "طالب";\n\nif (isset($_SESSION["user"])) {\n  echo "أهلًا " . htmlspecialchars($_SESSION["user"]);\n}',
+      out: "أهلًا طالب",
       note: "بيانات الجلسة بتتخزن على السيرفر، والمتصفح بيحتفظ بـ Session ID."
     }
   ];
@@ -1471,8 +1750,21 @@
     load(0);
   }
 
+  function renderNoLab() {
+    const meta = subjectMeta();
+    view.innerHTML = '<div class="empty-state"><span class="big">' + (meta.icon || "🧠") + '</span>' +
+      '<h2 style="margin:10px 0 6px">' + esc(subjectName()) + ' ملهاش مختبر كود</h2>' +
+      '<p class="muted" style="max-width:560px;margin:0 auto 18px">المادة دي تحليل وتصميم نظم، فالتطبيق فيها بيبقى على الورق: ERD، DFD، وقاموس بيانات. تقدر تتدرب على المفاهيم من خلال الألعاب، وتحل مشروع كل مرحلة.</p>' +
+      '<div class="result-actions" style="justify-content:center">' +
+        '<a class="btn primary" href="#/games">🎮 افتح الألعاب</a>' +
+        '<a class="btn ghost" href="#/lesson/' + (FLAT[0] ? FLAT[0].lesson.id : "") + '">ابدأ من الدرس الأول</a>' +
+      '</div></div>';
+  }
+
   function renderPlayground() {
-    if (SUBJECT === "php") return renderPhpLab();
+    const lab = subjectMeta().lab;
+    if (lab === "php") return renderPhpLab();
+    if (lab !== "sql") return renderNoLab();
     if (!PGDB) PGDB = window.SQLDemo.createDB();
     const schema = window.SQLDemo.getSchema(PGDB);
     const pending = window.__pendingSQL || "";
@@ -1624,14 +1916,12 @@
   /* ----------------------------- games ----------------------------- */
   function renderGames() {
     const games = ((window.Games && window.Games.list) || []).filter(function (g) { return (g.subject || "sql") === SUBJECT; });
-    const isPhp = SUBJECT === "php";
+    const meta = subjectMeta();
     view.innerHTML =
       '<div class="page-head"><div class="page-head-inner"><div>' +
         '<span class="eyebrow">🎮 تعلّم وإنت بتلعب</span>' +
         "<h1>ألعاب " + esc(subjectName()) + "</h1>" +
-        "<p>" + (isPhp
-          ? "3 ألعاب قصيرة بتغطي أساسيات PHP: المفاهيم، توقّع المخرجات، وصيد أخطاء الكود. كل لعبة بتسجل أعلى نتيجة ليك."
-          : "خمس ألعاب قصيرة بتغطي أهم المهارات: بناء الاستعلامات، العلاقات، أنواع البيانات، JOINs، وصيد الأخطاء. كل لعبة بتسجل أعلى نتيجة ليك.") + "</p>" +
+        "<p>" + esc(meta.gamesBlurb || "ألعاب قصيرة بتغطي أهم مفاهيم المادة. كل لعبة بتسجل أعلى نتيجة ليك.") + "</p>" +
       "</div></div></div>" +
       '<div class="game-grid">' + games.map(gameCard).join("") + "</div>" +
       '<div class="callout tip" style="margin-top:24px"><span class="c-ico">⚡</span><div><b>نصيحة</b>العب بعد كل وحدة دراسية. اللعبة بتكشف اللي فهمته فعلًا من اللي حفظته بس.</div></div>';
@@ -1665,7 +1955,7 @@
   /* ----------------------------- exam ----------------------------- */
   function renderExam() {
     let questions = [], idx = 0, answers = [], remaining = 600, timer = null, started = false;
-    const isPhp = SUBJECT === "php";
+    const meta = subjectMeta();
 
     function intro() {
       view.innerHTML =
@@ -1674,9 +1964,7 @@
           '<div class="exam-head"><div><h1>🏆 الامتحان الشامل — ' + esc(subjectName()) + '</h1><p>20 سؤال عشوائي من كل الوحدات + أسئلة مراجعة إضافية.</p></div></div>' +
           '<div class="exam-card"><div class="game-intro">' +
             '<span class="gi-ico">🏆</span><h2>جاهز للتحدي؟</h2>' +
-            "<p>" + (isPhp
-              ? "الامتحان بيغطي كل حاجة: المتغيرات والأنواع، الشروط والحلقات، الدوال، المصفوفات والنصوص، Regex، الفورمات والجلسات، PDO، والأمان."
-              : "الامتحان بيغطي كل حاجة: التصميم، الأنواع، CRUD، الفلترة، التجميع، JOINs، Subqueries، وSet Operators.") + "</p>" +
+            "<p>" + esc(meta.examBlurb || "الامتحان بيغطي كل حاجة في المادة: المفاهيم الأساسية، التطبيقات، والمراجعة.") + "</p>" +
             '<div class="rules">' +
               '<div class="rule"><span>✔</span><span>20 سؤال اختيار من متعدد.</span></div>' +
               '<div class="rule"><span>✔</span><span>10 دقائق — عداد تنازلي.</span></div>' +
@@ -1937,7 +2225,7 @@
       '<div class="page-head"><div class="page-head-inner"><div>' +
         '<span class="eyebrow">📚 مصطلحات</span>' +
         "<h1>قاموس المصطلحات</h1>" +
-        "<p>كل مصطلح بالعربي والإنجليزي مع تعريف بسيط ومثال. ابحث بالعربي أو الإنجليزي في أي وقت.</p>" +
+        "<p>كل مصطلح بالعربي والإنجليزي مع تعريف متعمّق ومثال. ابحث بالعربي أو الإنجليزي في أي وقت.</p>" +
       "</div></div></div>" +
       '<div class="glossary-search"><span class="gs-ico">🔎</span><input id="gloss-input" type="search" placeholder="ابحث عن مصطلح… (مثال: JOIN أو مفتاح)" autocomplete="off" /></div>' +
       '<div id="gloss-count" class="table-caption" style="margin-bottom:10px"></div>' +
@@ -2224,7 +2512,7 @@
     CODE_STORE = [];
     const u = currentUser();
     const guest = !u;
-    const isPhp = SUBJECT === "php";
+    const meta = subjectMeta();
     const done = doneCount();
     const lv = levelInfo();
     const rank = rankFor(S.xp);
@@ -2272,7 +2560,7 @@
         stat("🏆", bestExam + "%", "أفضل امتحان شامل") +
         stat("🎯", quizAvg + "%", "متوسط الكويزات") +
         stat("🏁", passedUnitsCount() + " / " + C.units.length, "مراحل معدية") +
-        stat("💻", fmt(isPhp ? (S.phpRuns || 0) : (S.pgRuns || 0)), isPhp ? "سكربت في المختبر" : "استعلام في الملعب") +
+        (meta.lab ? stat("💻", fmt(meta.lab === "php" ? (S.phpRuns || 0) : (S.pgRuns || 0)), meta.lab === "php" ? "سكربت في المختبر" : "استعلام في الملعب") : "") +
       "</div>";
 
     const unitRows = C.units.map(function (uni) {
