@@ -54,16 +54,16 @@
 
     <g font-family="Consolas, 'Courier New', monospace" font-size="23">
       <text x="292" y="416"><tspan fill="#c4b5fd" font-weight="700">&lt;?php</tspan></text>
-      <text x="292" y="454"><tspan fill="#f9a8d4">$name</tspan><tspan fill="#cbd5e1"> = </tspan><tspan fill="#6ee7b7">"كريلس"</tspan><tspan fill="#cbd5e1">;</tspan></text>
-      <text x="292" y="492"><tspan fill="#f9a8d4">$role</tspan><tspan fill="#cbd5e1"> = </tspan><tspan fill="#6ee7b7">"طالب"</tspan><tspan fill="#cbd5e1">;</tspan></text>
-      <text x="292" y="530"><tspan fill="#c4b5fd" font-weight="700">echo</tspan><tspan fill="#cbd5e1"> </tspan><tspan fill="#6ee7b7">"أهلًا $name"</tspan><tspan fill="#cbd5e1">;</tspan></text>
-      <text x="292" y="568"><tspan fill="#c4b5fd" font-weight="700">echo</tspan><tspan fill="#cbd5e1"> </tspan><tspan fill="#67e8f9">htmlspecialchars</tspan><tspan fill="#cbd5e1">(</tspan><tspan fill="#f9a8d4">$role</tspan><tspan fill="#cbd5e1">);</tspan></text>
+      <text x="292" y="454"><tspan fill="#f9a8d4">$role</tspan><tspan fill="#cbd5e1"> = </tspan><tspan fill="#6ee7b7">"طالب"</tspan><tspan fill="#cbd5e1">;</tspan></text>
+      <text x="292" y="492"><tspan fill="#c4b5fd" font-weight="700">echo</tspan><tspan fill="#cbd5e1"> </tspan><tspan fill="#6ee7b7">"أهلًا"</tspan><tspan fill="#cbd5e1">;</tspan></text>
+      <text x="292" y="530"><tspan fill="#c4b5fd" font-weight="700">echo</tspan><tspan fill="#cbd5e1"> </tspan><tspan fill="#67e8f9">htmlspecialchars</tspan><tspan fill="#cbd5e1">(</tspan><tspan fill="#f9a8d4">$role</tspan><tspan fill="#cbd5e1">);</tspan></text>
+      <text x="292" y="568"><tspan fill="#64748b">// مفيش اسم شخصي</tspan></text>
       <text x="292" y="606"><tspan fill="#c4b5fd" font-weight="700">?&gt;</tspan></text>
     </g>
 
     <rect x="290" y="620" width="210" height="1" fill="#2b3560"/>
     <text x="292" y="636" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#67e8f9">Output:</text>
-    <text x="368" y="636" font-family="Consolas, monospace" font-size="18" fill="#8ef0c6">أهلًا كريلس · طالب</text>
+    <text x="368" y="636" font-family="Consolas, monospace" font-size="18" fill="#8ef0c6">أهلًا طالب</text>
   </g>
 
   <!-- bottom chips -->
@@ -73,6 +73,6 @@
     <rect x="502" y="694" width="176" height="42" rx="21" fill="#141a30" stroke="#2b3560"/>
     <text x="590" y="721" text-anchor="middle" fill="#8ef0c6">Regex · Security</text>
     <rect x="694" y="694" width="220" height="42" rx="21" fill="#141a30" stroke="#2b3560"/>
-    <text x="804" y="721" text-anchor="middle" fill="#a5b4fc">31 lessons · 93 Qs</text>
+    <text x="804" y="721" text-anchor="middle" fill="#a5b4fc">55 lessons · 261 Qs</text>
   </g>
 </svg>

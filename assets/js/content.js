@@ -56,7 +56,8 @@ window.CONTENT = {
           ],
           quiz: [
             { q: "إزاي بنربط جدول العملاء بجدول الأوردرات؟", options: ["بنسخ بيانات العميل في كل أوردر", "بمفتاح خارجي customer_id في جدول الأوردرات", "باسم العميل", "مفيش ربط"], answer: 1, explain: "بنحط customer_id كـ Foreign Key في orders يشاور على id الـ Primary Key في customers." },
-            { q: "ليه بنقسم النظام لأكثر من جدول؟", options: ["عشان نقلل تكرار البيانات وننظمها", "عشان الملف يبقى أكبر", "لأن SQL بترفض الجداول الكبيرة", "عشان نمنع العلاقات"], answer: 0, explain: "التقسيم بيقلل التكرار ويمنع التعارض ويخلي كل جدول مسؤول عن كيان واحد." }
+            { q: "ليه بنقسم النظام لأكثر من جدول؟", options: ["عشان نقلل تكرار البيانات وننظمها", "عشان الملف يبقى أكبر", "لأن SQL بترفض الجداول الكبيرة", "عشان نمنع العلاقات"], answer: 0, explain: "التقسيم بيقلل التكرار ويمنع التعارض ويخلي كل جدول مسؤول عن كيان واحد." },
+            { q: "إيه وظيفة Foreign Key في جدول orders؟", options: ["إنه يشاور على Primary Key في جدول تاني", "إنه يخلي كل الصفوف فريدة", "إنه يمنع استخدام NULL في كل الأعمدة", "إنه يخزن نسخة من بيانات العميل"], answer: 0, explain: "الـ Foreign Key بيربط صف بصف في جدول تاني، زي orders.customer_id → customers.id." }
           ]
         },
         {
@@ -292,7 +293,8 @@ window.CONTENT = {
           ],
           quiz: [
             { q: "أي عائلة بينتمي ليها BIT؟", options: ["Boolean / Logical", "Date & Time", "Binary", "LOB"], answer: 0, explain: "BIT بيمثل 0 أو 1، فهو Boolean." },
-            { q: "أي نوع مناسب لتخزين صورة أو ملف؟", options: ["VARBINARY(MAX)", "NVARCHAR(50)", "INT", "BIT"], answer: 0, explain: "الملفات والصور بتتخزن كبيانات ثنائية Binary." }
+            { q: "أي نوع مناسب لتخزين صورة أو ملف؟", options: ["VARBINARY(MAX)", "NVARCHAR(50)", "INT", "BIT"], answer: 0, explain: "الملفات والصور بتتخزن كبيانات ثنائية Binary." },
+            { q: "أي نوع مناسب لتخزين التاريخ والوقت معًا؟", options: ["NVARCHAR(10)", "BIT", "DATETIME2", "VARBINARY(MAX)"], answer: 2, explain: "DATETIME2 من عائلة Date & Time وبيخزن التاريخ والوقت بدقة عالية." }
           ]
         },
         {
@@ -411,7 +413,8 @@ window.CONTENT = {
           ],
           quiz: [
             { q: "أي أمر بينتمي لـ DDL؟", options: ["CREATE TABLE", "SELECT", "UPDATE", "INSERT"], answer: 0, explain: "DDL بيشمل CREATE/ALTER/DROP/TRUNCATE. SELECT DML/استعلام، UPDATE وINSERT DML." },
-            { q: "IDENTITY(1,1) فايدتها إيه؟", options: ["ترقيم تلقائي يبدأ من 1 ويزيد 1", "منع الحذف", "ربط الجداول", "تحويل النوع لنص"], answer: 0, explain: "بتولّد رقم فريد تلقائيًا لكل صف جديد." }
+            { q: "IDENTITY(1,1) فايدتها إيه؟", options: ["ترقيم تلقائي يبدأ من 1 ويزيد 1", "منع الحذف", "ربط الجداول", "تحويل النوع لنص"], answer: 0, explain: "بتولّد رقم فريد تلقائيًا لكل صف جديد." },
+            { q: "لو عايز تمنع تكرار الإيميل في جدول users، تستخدم؟", options: ["IDENTITY", "UNIQUE constraint", "DEFAULT", "TRUNCATE"], answer: 1, explain: "UNIQUE بيمنع تكرار القيمة، مع إنه بيسمح بـ NULL واحد في SQL Server." }
           ]
         },
         {
@@ -430,7 +433,8 @@ window.CONTENT = {
           ],
           quiz: [
             { q: "إيه أخطر غلطة في UPDATE؟", options: ["نسيان WHERE فيتعدل كل الصفوف", "استخدام SET", "كتابة أسماء الأعمدة", "استخدام عدد عشري"], answer: 0, explain: "من غير WHERE التعديل بيطبق على كل الجدول." },
-            { q: "أي أمر بيضيف صف جديد؟", options: ["INSERT", "UPDATE", "DELETE", "SELECT"], answer: 0, explain: "INSERT INTO … VALUES بتضيف صفوف جديدة." }
+            { q: "أي أمر بيضيف صف جديد؟", options: ["INSERT", "UPDATE", "DELETE", "SELECT"], answer: 0, explain: "INSERT INTO … VALUES بتضيف صفوف جديدة." },
+            { q: "إزاي تعدّل سعر منتج واحد بس بأمان؟", options: ["UPDATE products SET price = 100;", "UPDATE products SET price = 100 WHERE id = 3;", "INSERT INTO products (price) VALUES (100);", "ALTER TABLE products SET price = 100;"], answer: 1, explain: "لازم WHERE يحدد الصف المطلوب، وإلا كل الصفوف هتتعدل." }
           ]
         },
         {
@@ -455,7 +459,8 @@ window.CONTENT = {
           ],
           quiz: [
             { q: "أي أمر بيقبل WHERE؟", options: ["DELETE", "TRUNCATE", "DROP DATABASE", "CREATE"], answer: 0, explain: "DELETE بيقبل WHERE، أما TRUNCATE بيفرّغ الجدول كله." },
-            { q: "TRUNCATE بيعمل إيه مع Identity؟", options: ["بيعيد ضبطها للبداية", "بيوقفها", "بيخليها نص", "مش بيأثر عليها"], answer: 0, explain: "TRUNCATE بيعيد الـ Identity counter، عكس DELETE." }
+            { q: "TRUNCATE بيعمل إيه مع Identity؟", options: ["بيعيد ضبطها للبداية", "بيوقفها", "بيخليها نص", "مش بيأثر عليها"], answer: 0, explain: "TRUNCATE بيعيد الـ Identity counter، عكس DELETE." },
+            { q: "DROP TABLE customers معناها إيه؟", options: ["حذف الصفوف فقط", "تفريغ الجدول مع الاحتفاظ بهيكله", "حذف الجدول نفسه وكل بياناته", "إخفاء الجدول مؤقتًا"], answer: 2, explain: "DROP بيمسح الجدول بهيكله وبياناته، عكس DELETE وTRUNCATE." }
           ]
         },
         {
@@ -476,7 +481,8 @@ window.CONTENT = {
           ],
           quiz: [
             { q: "أي أمر بيغيّر نوع عمود موجود؟", options: ["ALTER TABLE … ALTER COLUMN", "UPDATE", "CREATE", "SELECT"], answer: 0, explain: "ALTER COLUMN بيغيّر نوع/خصائص العمود، لكن لازم التوافق مع البيانات." },
-            { q: "لإضافة Foreign Key لجدول موجود نستخدم؟", options: ["ALTER TABLE … ADD CONSTRAINT", "INSERT", "DELETE", "TRUNCATE"], answer: 0, explain: "ALTER TABLE ADD CONSTRAINT بيضيف القيد بعد إنشاء الجدول." }
+            { q: "لإضافة Foreign Key لجدول موجود نستخدم؟", options: ["ALTER TABLE … ADD CONSTRAINT", "INSERT", "DELETE", "TRUNCATE"], answer: 0, explain: "ALTER TABLE ADD CONSTRAINT بيضيف القيد بعد إنشاء الجدول." },
+            { q: "لحذف عمود من جدول موجود نستخدم؟", options: ["DELETE COLUMN rate", "ALTER TABLE products DROP COLUMN rate;", "TRUNCATE COLUMN rate", "DROP TABLE rate"], answer: 1, explain: "ALTER TABLE … DROP COLUMN بتحذف العمود من هيكل الجدول." }
           ]
         },
         {
@@ -838,7 +844,8 @@ window.CONTENT = {
           ],
           quiz: [
             { q: "Function بترجع إيه؟", options: ["قيمة Scalar أو Table", "دايمًا جدول", "دايمًا نص", "مفيش قيمة"], answer: 0, explain: "فيه Scalar Functions وفيه Table-Valued Functions." },
-            { q: "أي نوع Function جاهز في SQL Server؟", options: ["Built-in", "User-Defined", "Stored", "Trigger"], answer: 0, explain: "UPPER وLEN وGETDATE دوال مدمجة (Built-in)." }
+            { q: "أي نوع Function جاهز في SQL Server؟", options: ["Built-in", "User-Defined", "Stored", "Trigger"], answer: 0, explain: "UPPER وLEN وGETDATE دوال مدمجة (Built-in)." },
+            { q: "إيه الفرق الأساسي بين Function وStored Procedure؟", options: ["Function بترجع قيمة وبتتستخدم جوه استعلام، والإجراء بينفّذ خطوات ومش لازم يرجع قيمة", "مفيش فرق خالص", "الإجراء بيشتغل في SELECT بس", "Function ملهاش Parameters"], answer: 0, explain: "الدالة بترجع قيمة أو جدول وبتتستخدم في SELECT، أما الإجراء (SP) فبينفّذ مجموعة خطوات بـ EXEC." }
           ]
         },
         {
