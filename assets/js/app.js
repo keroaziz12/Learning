@@ -7,6 +7,7 @@
   const COURSES = { sql: window.CONTENT };
   if (window.PHP_CONTENT) COURSES.php = window.PHP_CONTENT;
   if (window.SAD_CONTENT) COURSES.sad = window.SAD_CONTENT;
+  if (window.WINDOWS_CONTENT) COURSES.win = window.WINDOWS_CONTENT;
 
   /* Presentation defaults for every subject. A content file can override any
      of these through its `meta` object (SAD does exactly that). */
@@ -282,6 +283,38 @@
       last = re.lastIndex;
     }
     return out + esc(src.slice(last));
+  }
+
+  const PS_KW = new Set(("if else elseif foreach for while do function param return break continue try catch finally throw true false null in begin process end filter switch default exit Get-Command Get-Help Get-Member Get-Process Get-Service Start-Service Stop-Service Restart-Service Set-Service Get-ChildItem Set-Location Get-Location Get-Content Set-Content Copy-Item Move-Item Remove-Item Rename-Item New-Item Get-ItemProperty Set-ItemProperty New-ItemProperty Remove-ItemProperty Select-Object Where-Object Sort-Object ForEach-Object Measure-Object Group-Object Format-List Format-Table Select-String Out-File Out-Null Invoke-WebRequest Invoke-RestMethod Test-NetConnection Test-Connection Resolve-DnsName Get-NetTCPConnection Get-NetFirewallRule New-NetFirewallRule Remove-NetFirewallRule Get-CimInstance Get-ComputerInfo Get-Volume Get-Disk Get-PSDrive Get-LocalUser New-LocalUser Add-LocalGroupMember Get-LocalGroup Get-LocalGroupMember Get-ScheduledTask Start-ScheduledTask Stop-ScheduledTask Enable-ScheduledTask Disable-ScheduledTask Register-ScheduledTask New-ScheduledTaskAction New-ScheduledTaskTrigger Enable-PSRemoting Enter-PSSession Invoke-Command Exit-PSSession Get-FileHash Get-AuthenticodeSignature Get-MpComputerStatus Get-MpThreatDetection Start-MpScan Update-MpSignature Add-MpPreference Remove-MpPreference Get-MpPreference Get-BitLockerVolume Confirm-SecureBootUEFI Get-Acl Get-Clipboard Set-Clipboard Get-History Invoke-History Clear-History Get-ExecutionPolicy Set-ExecutionPolicy Clear-Host Get-Alias Compress-Archive Expand-Archive Compare-Object ConvertTo-Json Get-WindowsOptionalFeature Get-SmbShare New-SmbShare Remove-SmbShare Get-SmbConnection Measure-Command Get-Date Write-Host Write-Output Write-Error Start-Process Join-Path Split-Path Resolve-Path Test-Path Get-NetIPConfiguration Get-NetIPAddress Get-NetAdapter Get-NetRoute Get-NetConnectionProfile Enable-NetAdapter Disable-NetAdapter Get-NetFirewallRule Get-ScheduledTask Stop-Process Start-Process Restart-Computer Stop-Computer").split(" "));
+  const CMD_KW = new Set(("if else for in do goto call exit echo set setlocal endlocal defined not exist errorlevel on off pause rem title color choice shift enabledelayedexpansion dir cd chdir cls mkdir md rmdir rd del erase copy xcopy robocopy move ren rename type find findstr where fc comp sort more tree attrib ping ipconfig netstat tasklist taskkill start systeminfo ver hostname whoami wmic sfc dism chkdsk diskpart format vol label defrag cleanmgr netsh net sc schtasks reg regedit shutdown powercfg gpupdate gpresult curl tar expand mklink subst pushd popd assoc ftype setx doskey clip color driverquery openfiles typeperf slmgr certutil cipher runas icacls takeown winget dotnet git node npm docker ssh scp sqlcmd cmd powershell manage-bde").split(" "));
+
+  function highlightShell(src, lang) {
+    const isPs = lang === "powershell";
+    const KW = isPs ? PS_KW : CMD_KW;
+    const lines = String(src).split("\n");
+    return lines.map(function (line) {
+      if (!isPs && /^\s*(::|rem(\s|$))/i.test(line)) return '<span class="com">' + esc(line) + "</span>";
+      if (isPs && /^\s*#/.test(line)) return '<span class="com">' + esc(line) + "</span>";
+      let out = "", last = 0, m;
+      const re = isPs
+        ? /("(?:\\.|[^"\\])*"|'(?:[^']|'')*')|(\$[A-Za-z_][A-Za-z0-9_:]*|\$\{[^}]+\})|(\b\d+(?:\.\d+)?\b)|((?:^|\s)-[A-Za-z][A-Za-z0-9-]*)|([A-Za-z_][A-Za-z0-9_-]*)/g
+        : /("(?:\\.|[^"\\])*")|(%[A-Za-z_][A-Za-z0-9_]*%)|(\b\d+(?:\.\d+)?\b)|((?:^|\s)\/[A-Za-z?][A-Za-z0-9?.-]*)|([A-Za-z_][A-Za-z0-9_.-]*)/g;
+      while ((m = re.exec(line))) {
+        out += esc(line.slice(last, m.index));
+        if (m[1]) out += '<span class="str">' + esc(m[1]) + "</span>";
+        else if (m[2]) out += '<span class="var">' + esc(m[2]) + "</span>";
+        else if (m[3]) out += '<span class="num">' + esc(m[3]) + "</span>";
+        else if (m[4]) out += '<span class="num">' + esc(m[4]) + "</span>";
+        else {
+          const w = m[5];
+          const low = w.toLowerCase();
+          if (KW.has(w) || KW.has(low) || KW.has(w.replace(/\.[a-z0-9]+$/i, ""))) out += '<span class="kw">' + esc(w) + "</span>";
+          else out += esc(w);
+        }
+        last = re.lastIndex;
+      }
+      return out + esc(line.slice(last));
+    }).join("\n");
   }
 
   /* ----------------------------- chrome ----------------------------- */
@@ -567,16 +600,22 @@
   function codeBlock(b) {
     const idx = CODE_STORE.length;
     CODE_STORE.push(b.code);
-    const isPhp = b.lang === "php";
-    return '<div class="code-caption">' + esc(b.title || (isPhp ? "PHP" : "SQL")) + "</div>" +
+    const lang = b.lang === "php" ? "php" : (b.lang === "cmd" ? "cmd" : (b.lang === "powershell" ? "powershell" : "sql"));
+    const label = lang === "php" ? "PHP" : lang === "cmd" ? "CMD" : lang === "powershell" ? "PowerShell" : "SQL";
+    const canTry = lang === "sql";
+    const highlighted = lang === "php" ? highlightPHP(b.code)
+      : lang === "cmd" ? highlightShell(b.code, "cmd")
+      : lang === "powershell" ? highlightShell(b.code, "powershell")
+      : highlightSQL(b.code);
+    return '<div class="code-caption">' + esc(b.title || label) + "</div>" +
       '<div class="code-block"><div class="code-head">' +
         '<span class="dots"><i></i><i></i><i></i></span>' +
-        '<span class="code-lang">' + (isPhp ? "PHP" : "SQL") + '</span>' +
+        '<span class="code-lang">' + label + '</span>' +
         '<div class="code-actions">' +
           '<button class="code-btn" data-copy="' + idx + '">نسخ</button>' +
-          (isPhp ? "" : '<button class="code-btn" data-try="' + idx + '">جرّب ▶</button>') +
+          (canTry ? '<button class="code-btn" data-try="' + idx + '">جرّب ▶</button>' : "") +
         "</div>" +
-      "</div><pre>" + (isPhp ? highlightPHP(b.code) : highlightSQL(b.code)) + "</pre></div>";
+      "</div><pre>" + highlighted + "</pre></div>";
   }
 
   function blockHTML(b) {
@@ -1752,9 +1791,14 @@
 
   function renderNoLab() {
     const meta = subjectMeta();
+    const noLabText = SUBJECT === "sad"
+      ? "المادة دي تحليل وتصميم نظم، فالتطبيق فيها بيبقى على الورق: ERD، DFD، وقاموس بيانات. تقدر تتدرب على المفاهيم من خلال الألعاب، وتحل مشروع كل مرحلة."
+      : SUBJECT === "win"
+        ? "أوامر ويندوز بتتنفذ على جهازك مباشرة من CMD أو PowerShell. انسخ الأوامر من الدروس وجرّبها على التيرمينال، واتدرب على المفاهيم من الألعاب، وحل مشروع كل مرحلة."
+        : "المادة دي ملهاش مختبر كود داخل الموقع. تقدر تتدرب على المفاهيم من خلال الألعاب، وتحل مشروع كل مرحلة.";
     view.innerHTML = '<div class="empty-state"><span class="big">' + (meta.icon || "🧠") + '</span>' +
       '<h2 style="margin:10px 0 6px">' + esc(subjectName()) + ' ملهاش مختبر كود</h2>' +
-      '<p class="muted" style="max-width:560px;margin:0 auto 18px">المادة دي تحليل وتصميم نظم، فالتطبيق فيها بيبقى على الورق: ERD، DFD، وقاموس بيانات. تقدر تتدرب على المفاهيم من خلال الألعاب، وتحل مشروع كل مرحلة.</p>' +
+      '<p class="muted" style="max-width:560px;margin:0 auto 18px">' + esc(noLabText) + '</p>' +
       '<div class="result-actions" style="justify-content:center">' +
         '<a class="btn primary" href="#/games">🎮 افتح الألعاب</a>' +
         '<a class="btn ghost" href="#/lesson/' + (FLAT[0] ? FLAT[0].lesson.id : "") + '">ابدأ من الدرس الأول</a>' +

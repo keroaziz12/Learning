@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="Windows Quest preview">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#03101f"/>
+      <stop offset="0.55" stop-color="#062338"/>
+      <stop offset="1" stop-color="#0a2a45"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0d2740"/>
+      <stop offset="1" stop-color="#07192b"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#67e8f9"/>
+      <stop offset="1" stop-color="#38bdf8"/>
+    </linearGradient>
+    <linearGradient id="win" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#22d3ee"/>
+      <stop offset="1" stop-color="#3b82f6"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="45%" r="55%">
+      <stop offset="0" stop-color="#0ea5e9" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#0ea5e9" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#38bdf8" stop-opacity="0.26"/>
+      <stop offset="1" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="16" stdDeviation="22" flood-color="#020810" flood-opacity="0.72"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="800" fill="url(#bg)"/>
+  <circle cx="600" cy="330" r="430" fill="url(#glow)"/>
+  <circle cx="930" cy="610" r="300" fill="url(#glow2)"/>
+  <path d="M0 650 C 260 580, 460 760, 720 670 S 1040 590, 1200 660 L1200 800 L0 800Z" fill="#04101d" opacity="0.9"/>
+
+  <!-- Windows logo -->
+  <g transform="translate(96 60)">
+    <rect x="0" y="0" width="24" height="24" rx="3" fill="url(#win)"/>
+    <rect x="30" y="0" width="24" height="24" rx="3" fill="url(#win)" opacity="0.9"/>
+    <rect x="0" y="30" width="24" height="24" rx="3" fill="url(#win)" opacity="0.9"/>
+    <rect x="30" y="30" width="24" height="24" rx="3" fill="url(#win)" opacity="0.78"/>
+  </g>
+
+  <!-- title -->
+  <g font-family="Segoe UI, Tahoma, Arial, sans-serif" text-anchor="middle">
+    <rect x="430" y="46" width="340" height="40" rx="20" fill="#38bdf8" opacity="0.16"/>
+    <text x="600" y="73" font-size="19" font-weight="800" fill="#7dd3fc">New subject · مادة جديدة</text>
+
+    <text x="600" y="162" font-size="72" font-weight="900" fill="#f8fafc">Windows</text>
+    <text x="600" y="232" font-size="52" font-weight="900" fill="url(#accent)">Quest</text>
+    <text x="600" y="278" font-size="23" font-weight="700" fill="#94a3b8">أوامر ويندوز للمطورين · CMD + PowerShell</text>
+  </g>
+
+  <!-- terminal card -->
+  <g filter="url(#shadow)">
+    <rect x="130" y="316" width="940" height="386" rx="24" fill="url(#card)" stroke="#164e63"/>
+    <rect x="130" y="316" width="940" height="54" rx="24" fill="#07182a"/>
+    <rect x="130" y="346" width="940" height="24" fill="#07182a"/>
+    <circle cx="164" cy="343" r="7" fill="#fb7185"/>
+    <circle cx="188" cy="343" r="7" fill="#fbbf24"/>
+    <circle cx="212" cy="343" r="7" fill="#34d399"/>
+    <text x="238" y="350" font-family="Consolas, monospace" font-size="18" fill="#94a3b8">Windows PowerShell · Administrator</text>
+    <text x="1040" y="350" text-anchor="end" font-family="Consolas, monospace" font-size="16" fill="#64748b">CMD · PS · winget</text>
+
+    <!-- terminal lines -->
+    <g font-family="Consolas, monospace" font-size="23" text-anchor="start">
+      <text x="176" y="424" fill="#67e8f9">PS C:\Projects&gt; <tspan fill="#f8fafc">netstat -ano | findstr :5000</tspan></text>
+      <text x="176" y="462" fill="#94a3b8">  TCP    0.0.0.0:5000        0.0.0.0:0         LISTENING       12345</text>
+      <text x="176" y="508" fill="#67e8f9">PS C:\Projects&gt; <tspan fill="#f8fafc">taskkill /PID 12345 /F</tspan></text>
+      <text x="176" y="546" fill="#86efac">SUCCESS: The process with PID 12345 has been terminated.</text>
+
+      <line x1="176" y1="578" x2="1024" y2="578" stroke="#164e63" stroke-dasharray="6 8"/>
+
+      <text x="176" y="620" fill="#67e8f9">PS C:\&gt; <tspan fill="#f8fafc">Get-Service -Name <tspan fill="#86efac">"MSSQLSERVER"</tspan></tspan></text>
+      <text x="176" y="656" fill="#94a3b8">Status : <tspan fill="#86efac">Running</tspan></text>
+
+      <text x="600" y="620" fill="#67e8f9">PS C:\&gt; <tspan fill="#f8fafc">winget install --id</tspan></text>
+      <text x="600" y="656" fill="#f8fafc">Microsoft.DotNet.SDK.8 <tspan fill="#86efac">-e</tspan></text>
+    </g>
+  </g>
+</svg>
