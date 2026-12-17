@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="HCI Quest preview">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1a0b05"/>
+      <stop offset="0.55" stop-color="#2a1206"/>
+      <stop offset="1" stop-color="#3b1a08"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b160b"/>
+      <stop offset="1" stop-color="#1a0d06"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fdba74"/>
+      <stop offset="1" stop-color="#f43f5e"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="45%" r="55%">
+      <stop offset="0" stop-color="#f97316" stop-opacity="0.38"/>
+      <stop offset="1" stop-color="#f97316" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#8b5cf6" stop-opacity="0.24"/>
+      <stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="16" stdDeviation="22" flood-color="#0c0502" flood-opacity="0.7"/>
+    </filter>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto">
+      <path d="M0 0 L12 6 L0 12 Z" fill="#fdba74"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="800" fill="url(#bg)"/>
+  <circle cx="600" cy="330" r="430" fill="url(#glow)"/>
+  <circle cx="930" cy="610" r="300" fill="url(#glow2)"/>
+  <path d="M0 650 C 260 580, 460 760, 720 670 S 1040 590, 1200 660 L1200 800 L0 800Z" fill="#140803" opacity="0.9"/>
+
+  <!-- title -->
+  <g font-family="Segoe UI, Tahoma, Arial, sans-serif" text-anchor="middle">
+    <rect x="440" y="46" width="320" height="40" rx="20" fill="#f97316" opacity="0.18"/>
+    <text x="600" y="73" font-size="19" font-weight="800" fill="#fdba74">New subject · مادة جديدة</text>
+
+    <text x="600" y="168" font-size="76" font-weight="900" fill="#fff7ed">HCI</text>
+    <text x="600" y="236" font-size="52" font-weight="900" fill="url(#accent)">Quest</text>
+    <text x="600" y="280" font-size="24" font-weight="700" fill="#e7c9b4">التفاعل بين الإنسان والكمبيوتر</text>
+  </g>
+
+  <!-- diagram card -->
+  <g filter="url(#shadow)">
+    <rect x="150" y="322" width="900" height="330" rx="24" fill="url(#card)" stroke="#7c2d12"/>
+    <rect x="150" y="322" width="900" height="54" rx="24" fill="#1f0f07"/>
+    <rect x="150" y="352" width="900" height="24" fill="#1f0f07"/>
+    <circle cx="184" cy="349" r="7" fill="#fb7185"/>
+    <circle cx="208" cy="349" r="7" fill="#fbbf24"/>
+    <circle cx="232" cy="349" r="7" fill="#34d399"/>
+    <text x="258" y="356" font-family="Consolas, monospace" font-size="18" fill="#c4a291">task-flow.hci</text>
+    <text x="1018" y="356" text-anchor="end" font-family="Consolas, monospace" font-size="16" fill="#9a7b6b">HCI · UI · UX</text>
+
+    <!-- user -> task flow -->
+    <g font-family="Segoe UI, Tahoma, Arial, sans-serif" text-anchor="middle">
+      <rect x="840" y="404" width="170" height="78" rx="16" fill="#3a1a0b" stroke="#fdba74" stroke-width="2"/>
+      <text x="925" y="438" font-size="21" font-weight="800" fill="#ffedd5">👤 المستخدم</text>
+      <text x="925" y="464" font-size="15" fill="#fdba74">عايز يخلص مهمة</text>
+
+      <rect x="470" y="400" width="220" height="86" rx="22" fill="#231407" stroke="#f43f5e" stroke-width="2"/>
+      <text x="580" y="438" font-size="22" font-weight="800" fill="#ffe4e6">🎯 المهمة</text>
+      <text x="580" y="466" font-size="15" fill="#fda4af">هو ده اللي بيفكر فيه</text>
+
+      <line x1="835" y1="443" x2="698" y2="443" stroke="#fdba74" stroke-width="2.5" marker-end="url(#arrow)"/>
+      <text x="766" y="430" font-size="15" fill="#fed7aa">تفاعل</text>
+
+      <!-- invisible interface box (dashed = vanishes) -->
+      <rect x="200" y="404" width="150" height="78" rx="16" fill="none" stroke="#a78bfa" stroke-width="2.5" stroke-dasharray="8 7"/>
+      <text x="275" y="436" font-size="19" font-weight="800" fill="#ddd6fe">الواجهة</text>
+      <text x="275" y="462" font-size="14" fill="#c4b5fd">تختفي في النص</text>
+
+      <line x1="465" y1="443" x2="354" y2="443" stroke="#a78bfa" stroke-width="2" stroke-dasharray="6 6" marker-end="url(#arrow)"/>
+
+      <!-- bottom notes -->
+      <text x="600" y="546" font-size="17" font-weight="700" fill="#fed7aa">HCI = فهم التفاعل  ·  UX = توجيه التفاعل  ·  UI = الشكل والتفاعل</text>
+      <text x="600" y="594" font-size="16" fill="#c4a291">«المستخدم يفكر في المهمة مش في الأداة»</text>
+    </g>
+  </g>
+</svg>

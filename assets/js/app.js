@@ -8,6 +8,7 @@
   if (window.PHP_CONTENT) COURSES.php = window.PHP_CONTENT;
   if (window.SAD_CONTENT) COURSES.sad = window.SAD_CONTENT;
   if (window.WINDOWS_CONTENT) COURSES.win = window.WINDOWS_CONTENT;
+  if (window.HCI_CONTENT) COURSES.hci = window.HCI_CONTENT;
 
   /* Presentation defaults for every subject. A content file can override any
      of these through its `meta` object (SAD does exactly that). */
