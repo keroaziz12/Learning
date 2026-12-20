@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" role="img" aria-label="مخطط العناصر الدلالية في HTML5">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1b0c06"/>
+      <stop offset="1" stop-color="#0d0603"/>
+    </linearGradient>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000" flood-opacity="0.55"/>
+    </filter>
+  </defs>
+
+  <rect width="960" height="640" rx="22" fill="url(#bg)" stroke="#7c2d12" stroke-width="2"/>
+
+  <g font-family="Segoe UI, Tahoma, Arial, sans-serif" text-anchor="middle">
+    <text x="480" y="44" font-size="24" font-weight="900" fill="#ffedd5">هيكل صفحة HTML5 بالعناصر الدلالية</text>
+    <text x="480" y="70" font-size="14" fill="#c4a291">كل عنصر بيوصف معناه للمتصفح ومحركات البحث وقارئات الشاشة</text>
+  </g>
+
+  <g filter="url(#sh)" font-family="Segoe UI, Tahoma, Arial, sans-serif">
+    <!-- page frame -->
+    <rect x="70" y="92" width="820" height="516" rx="18" fill="#160a05" stroke="#3f1d0e" stroke-width="2"/>
+
+    <!-- header -->
+    <rect x="94" y="114" width="772" height="66" rx="12" fill="#3a1a0b" stroke="#e34f26" stroke-width="2.5"/>
+    <text x="480" y="143" font-size="20" font-weight="900" fill="#ffedd5" text-anchor="middle">&lt;header&gt; — رأس الصفحة</text>
+    <text x="480" y="165" font-size="13.5" fill="#fdba74" text-anchor="middle">شعار الموقع + عنوان الصفحة (h1) + وصف مختصر</text>
+
+    <!-- nav -->
+    <rect x="94" y="190" width="772" height="46" rx="10" fill="#231407" stroke="#f59e0b" stroke-width="2"/>
+    <text x="480" y="219" font-size="17" font-weight="800" fill="#fde68a" text-anchor="middle">&lt;nav&gt; — قائمة روابط التنقل (الرئيسية · المقالات · تواصل)</text>
+
+    <!-- main + article + sections + figure -->
+    <rect x="94" y="246" width="560" height="300" rx="12" fill="#1d0e06" stroke="#10b981" stroke-width="2.5" stroke-dasharray="8 5"/>
+    <text x="374" y="270" font-size="17" font-weight="900" fill="#a7f3d0" text-anchor="middle">&lt;main&gt; — المحتوى الرئيسي (مرة واحدة)</text>
+
+    <rect x="112" y="282" width="524" height="250" rx="10" fill="#231407" stroke="#f59e0b" stroke-width="2"/>
+    <text x="374" y="306" font-size="16" font-weight="900" fill="#fde68a" text-anchor="middle">&lt;article&gt; — مقال مستقل بذاته</text>
+
+    <rect x="128" y="318" width="492" height="34" rx="7" fill="#2b160b" stroke="#7c2d12"/>
+    <text x="374" y="340" font-size="13.5" font-weight="700" fill="#ffedd5" text-anchor="middle">&lt;header&gt; المقال: &lt;h2&gt; العنوان + &lt;time datetime="2026-12-20"&gt;</text>
+
+    <rect x="128" y="360" width="238" height="70" rx="8" fill="#2b160b" stroke="#b45309"/>
+    <text x="247" y="385" font-size="14" font-weight="800" fill="#fde68a" text-anchor="middle">&lt;section&gt; قسم 1</text>
+    <text x="247" y="405" font-size="12.5" fill="#fed7aa" text-anchor="middle">فقرة + &lt;h3&gt; + قائمة</text>
+    <text x="247" y="421" font-size="12" fill="#c4a291" text-anchor="middle">كل قسم بيعالج فكرة</text>
+
+    <rect x="380" y="360" width="240" height="70" rx="8" fill="#2b160b" stroke="#b45309"/>
+    <text x="500" y="385" font-size="14" font-weight="800" fill="#fde68a" text-anchor="middle">&lt;section&gt; قسم 2</text>
+    <text x="500" y="405" font-size="12.5" fill="#fed7aa" text-anchor="middle">فقرة + &lt;mark&gt; + &lt;wbr&gt;</text>
+    <text x="500" y="421" font-size="12" fill="#c4a291" text-anchor="middle">تمييز كلمة مهمة</text>
+
+    <rect x="128" y="440" width="492" height="80" rx="8" fill="#2b160b" stroke="#f59e0b" stroke-dasharray="6 4"/>
+    <text x="374" y="464" font-size="14" font-weight="800" fill="#fde68a" text-anchor="middle">&lt;figure&gt; — صورة أو رسم توضيحي</text>
+    <rect x="150" y="474" width="120" height="34" rx="6" fill="#3a1a0b" stroke="#e34f26"/>
+    <text x="210" y="496" font-size="12.5" fill="#ffedd5" text-anchor="middle">&lt;img alt="..."&gt;</text>
+    <text x="392" y="488" font-size="12.5" fill="#fdba74" text-anchor="middle">&lt;figcaption&gt; تعليق الصورة</text>
+    <text x="392" y="507" font-size="12" fill="#c4a291" text-anchor="middle">alt للنص البديل عند غياب الصورة</text>
+
+    <!-- aside -->
+    <rect x="670" y="246" width="196" height="300" rx="12" fill="#241536" stroke="#a78bfa" stroke-width="2.5"/>
+    <text x="768" y="276" font-size="17" font-weight="900" fill="#ddd6fe" text-anchor="middle">&lt;aside&gt;</text>
+    <text x="768" y="299" font-size="13" fill="#c4b5fd" text-anchor="middle">محتوى جانبي مرتبط</text>
+    <rect x="686" y="314" width="164" height="42" rx="7" fill="#2e1b44" stroke="#7c3aed"/>
+    <text x="768" y="340" font-size="12.5" fill="#e9d5ff" text-anchor="middle">مقالات ذات صلة</text>
+    <rect x="686" y="366" width="164" height="42" rx="7" fill="#2e1b44" stroke="#7c3aed"/>
+    <text x="768" y="392" font-size="12.5" fill="#e9d5ff" text-anchor="middle">إعلان / ملاحظة</text>
+    <rect x="686" y="418" width="164" height="52" rx="7" fill="#2e1b44" stroke="#7c3aed"/>
+    <text x="768" y="440" font-size="12.5" font-weight="700" fill="#ddd6fe" text-anchor="middle">&lt;details&gt; + &lt;summary&gt;</text>
+    <text x="768" y="458" font-size="11.5" fill="#c4b5fd" text-anchor="middle">تفاصيل تُفتح بدون JS</text>
+    <rect x="686" y="480" width="164" height="46" rx="7" fill="#2e1b44" stroke="#7c3aed"/>
+    <text x="768" y="499" font-size="12.5" font-weight="700" fill="#ddd6fe" text-anchor="middle">&lt;meter min max value&gt;</text>
+    <text x="768" y="516" font-size="11.5" fill="#c4b5fd" text-anchor="middle">قياس ضمن نطاق</text>
+
+    <!-- footer -->
+    <rect x="94" y="558" width="772" height="38" rx="10" fill="#3a1a0b" stroke="#10b981" stroke-width="2"/>
+    <text x="480" y="583" font-size="15.5" font-weight="800" fill="#a7f3d0" text-anchor="middle">&lt;footer&gt; — حقوق النشر + &lt;address&gt; بيانات التواصل</text>
+  </g>
+</svg>

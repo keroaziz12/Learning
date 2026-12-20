@@ -9,6 +9,8 @@
   if (window.SAD_CONTENT) COURSES.sad = window.SAD_CONTENT;
   if (window.WINDOWS_CONTENT) COURSES.win = window.WINDOWS_CONTENT;
   if (window.HCI_CONTENT) COURSES.hci = window.HCI_CONTENT;
+  if (window.HTML_CONTENT) COURSES.html = window.HTML_CONTENT;
+  if (window.CSS_CONTENT) COURSES.css = window.CSS_CONTENT;
 
   /* Presentation defaults for every subject. A content file can override any
      of these through its `meta` object (SAD does exactly that). */
@@ -279,6 +281,48 @@
         const after = src.slice(re.lastIndex, re.lastIndex + 1);
         if (PHP_KW.has(w)) out += '<span class="kw">' + esc(w) + "</span>";
         else if (after === "(") out += '<span class="fn">' + esc(w) + "</span>";
+        else out += esc(w);
+      }
+      last = re.lastIndex;
+    }
+    return out + esc(src.slice(last));
+  }
+
+  function highlightHTML(src) {
+    let out = "", last = 0;
+    const re = /(<!--[\s\S]*?-->)|(<!DOCTYPE[^>]*>)|(<\/?[A-Za-z][\w:-]*)|([A-Za-z_:][\w:.-]*(?=\s*=))|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|(&[A-Za-z#0-9]+;)|(\b\d+(?:\.\d+)?\b)/g;
+    let m;
+    while ((m = re.exec(src))) {
+      out += esc(src.slice(last, m.index));
+      if (m[1]) out += '<span class="com">' + esc(m[1]) + "</span>";
+      else if (m[2]) out += '<span class="kw">' + esc(m[2]) + "</span>";
+      else if (m[3]) out += '<span class="kw">' + esc(m[3]) + "</span>";
+      else if (m[4]) out += '<span class="fn">' + esc(m[4]) + "</span>";
+      else if (m[5]) out += '<span class="str">' + esc(m[5]) + "</span>";
+      else if (m[6]) out += '<span class="var">' + esc(m[6]) + "</span>";
+      else out += '<span class="num">' + esc(m[7]) + "</span>";
+      last = re.lastIndex;
+    }
+    return out + esc(src.slice(last));
+  }
+
+  const CSS_PROPS = new Set(("color background background-color background-image background-repeat background-position background-attachment background-size font font-family font-size font-weight font-style font-variant line-height letter-spacing word-spacing text-align text-decoration text-indent text-transform text-shadow white-space vertical-align display position top right bottom left z-index float clear width height min-width max-width min-height max-height margin margin-top margin-right margin-bottom margin-left padding padding-top padding-right padding-bottom padding-left border border-width border-style border-color border-top border-right border-bottom border-left border-radius box-sizing overflow overflow-x overflow-y list-style list-style-type list-style-position list-style-image cursor opacity visibility content box-shadow outline inset gap grid-template-columns grid-template-rows grid-column grid-row flex flex-direction flex-wrap align-items justify-content align-content place-items transform transition animation clip clip-path columns column-count").split(" "));
+  function highlightCSS(src) {
+    let out = "", last = 0;
+    const re = /(\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(@[A-Za-z-]+|!important)|(#[0-9a-fA-F]{3,8}\b)|(-?\b\d+(?:\.\d+)?(?:px|em|rem|ex|pt|pc|cm|mm|in|%|vh|vw|s|ms|deg|fr)?)|([A-Za-z-][A-Za-z0-9-]*)/g;
+    let m;
+    while ((m = re.exec(src))) {
+      out += esc(src.slice(last, m.index));
+      if (m[1]) out += '<span class="com">' + esc(m[1]) + "</span>";
+      else if (m[2]) out += '<span class="str">' + esc(m[2]) + "</span>";
+      else if (m[3]) out += '<span class="kw">' + esc(m[3]) + "</span>";
+      else if (m[4]) out += '<span class="num">' + esc(m[4]) + "</span>";
+      else if (m[5]) out += '<span class="num">' + esc(m[5]) + "</span>";
+      else {
+        const w = m[6];
+        const after = src.slice(re.lastIndex);
+        if (CSS_PROPS.has(w.toLowerCase()) && /^\s*:/.test(after)) out += '<span class="fn">' + esc(w) + "</span>";
+        else if (after.charAt(0) === "(") out += '<span class="fn">' + esc(w) + "</span>";
         else out += esc(w);
       }
       last = re.lastIndex;
@@ -601,12 +645,14 @@
   function codeBlock(b) {
     const idx = CODE_STORE.length;
     CODE_STORE.push(b.code);
-    const lang = b.lang === "php" ? "php" : (b.lang === "cmd" ? "cmd" : (b.lang === "powershell" ? "powershell" : "sql"));
-    const label = lang === "php" ? "PHP" : lang === "cmd" ? "CMD" : lang === "powershell" ? "PowerShell" : "SQL";
+    const lang = (b.lang === "php" || b.lang === "cmd" || b.lang === "powershell" || b.lang === "html" || b.lang === "css") ? b.lang : "sql";
+    const label = lang === "php" ? "PHP" : lang === "cmd" ? "CMD" : lang === "powershell" ? "PowerShell" : lang === "html" ? "HTML" : lang === "css" ? "CSS" : "SQL";
     const canTry = lang === "sql";
     const highlighted = lang === "php" ? highlightPHP(b.code)
       : lang === "cmd" ? highlightShell(b.code, "cmd")
       : lang === "powershell" ? highlightShell(b.code, "powershell")
+      : lang === "html" ? highlightHTML(b.code)
+      : lang === "css" ? highlightCSS(b.code)
       : highlightSQL(b.code);
     return '<div class="code-caption">' + esc(b.title || label) + "</div>" +
       '<div class="code-block"><div class="code-head">' +
@@ -1796,6 +1842,10 @@
       ? "المادة دي تحليل وتصميم نظم، فالتطبيق فيها بيبقى على الورق: ERD، DFD، وقاموس بيانات. تقدر تتدرب على المفاهيم من خلال الألعاب، وتحل مشروع كل مرحلة."
       : SUBJECT === "win"
         ? "أوامر ويندوز بتتنفذ على جهازك مباشرة من CMD أو PowerShell. انسخ الأوامر من الدروس وجرّبها على التيرمينال، واتدرب على المفاهيم من الألعاب، وحل مشروع كل مرحلة."
+      : SUBJECT === "html"
+        ? "HTML5 لغة توصيف صفحات الويب: الكود بيتكتب في ملفات .html والمتصفح بيرسمها. اقرأ الأمثلة وانسخها وجرّبها في محرر أو صفحة تجريبية، واتدرب على المفاهيم من الألعاب، وحل مشروع كل مرحلة."
+      : SUBJECT === "css"
+        ? "CSS3 مسؤولة عن شكل وتنسيق صفحات الويب. انسخ أمثلة الكود وجرّبها في ملف .css مربوط بصفحة HTML أو من DevTools، واتدرب على المفاهيم من الألعاب، وحل مشروع كل مرحلة."
         : "المادة دي ملهاش مختبر كود داخل الموقع. تقدر تتدرب على المفاهيم من خلال الألعاب، وتحل مشروع كل مرحلة.";
     view.innerHTML = '<div class="empty-state"><span class="big">' + (meta.icon || "🧠") + '</span>' +
       '<h2 style="margin:10px 0 6px">' + esc(subjectName()) + ' ملهاش مختبر كود</h2>' +

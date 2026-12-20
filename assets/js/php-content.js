@@ -140,8 +140,11 @@ echo gettype($value);       // integer
 $price = "49.99";
 $intPrice = (int) $price;   // casting: نسخة مؤقتة
 echo $intPrice;             // 49
+
+$duration = "5.3 seconds";
+echo (float) $duration;     // 5.3 — بيقرأ الرقم من أول النص
 ?>`),
-            c("warn", "التحويل ممكن يضيّع بيانات", `لما تحوّل <code>float</code> لـ <code>int</code>، الجزء العشري بيتقطع. ولو حوّلت نص مش رقم لرقم، PHP بتحاول تقرأ الرقم من أوله؛ لو مفيش رقم، الناتج <code>0</code>.`),
+            c("warn", "التحويل ممكن يضيّع بيانات", `لما تحوّل <code>float</code> لـ <code>int</code>، الجزء العشري بيتقطع. ولو حوّلت نص مش رقم لرقم، PHP بتحاول تقرأ الرقم من أوله؛ لو النص يبدأ برقم زي <code>"5.3 seconds"</code> يطلع <code>5.3</code>، ولو مفيش رقم في أوله، الناتج <code>0</code>.`),
             c("info", "Escaping بـ backslash", `الشرطة المائلة <code>\\</code> بتلغي المعنى الخاص لحرف يليها. في double quotes استخدم <code>\\n</code> لسطر جديد، <code>\\t</code> لـ tab، <code>\\r</code>، <code>\\$</code>، <code>\\"</code>، <code>\\\\</code>؛ وفي single quotes أهمها <code>\\'</code> و<code>\\\\</code>. لو عايز backslash literal لازم تكتب <code>\\\\</code>. الفصل الأصلي يذكر escaping أي حرف بـ backslash؛ PHP modern لها escape sequences محددة.`),
             p(`<p><b>الثوابت</b> قيم ما بتتغيرش. استخدم <code>define("SITE_NAME", "PHP Quest");</code> أو <code>const MAX_USERS = 100;</code> جوه الكلاس/الملف. الثوابت حساسة لحالة الحروف افتراضيًا.</p>`)
           ],
@@ -803,6 +806,7 @@ if (!$email) {
               ["CSRF", "Token في الفورم + تحقق في السيرفر"]
             ]),
             c("warn", "filter_var مش كافية لوحدها", `فلتر الإيميل بيتحقق من الشكل بس. لو الإيميل لازم يكون فريد، لازم تسأل قاعدة البيانات. ولو بتخزن HTML، استخدم مكتبة تنظيف متخصصة.`),
+            c("info", "فورم ذاتية المعالجة (Self-processing form)", `تقدر تخلي الفورم ترجع لنفس الصفحة بدل ملف تاني: استخدم <code>action="&lt;?= htmlspecialchars($_SERVER['PHP_SELF']) ?&gt;"</code> أو سيب <code>action</code> فاضي، وبعد الإرسال اتحقق بـ <code>isset($_POST["submit"])</code> مع <code>$_SERVER["REQUEST_METHOD"] === "POST"</code>، ولو فيه خطأ استخدم <code>die()</code> أو اعرض رسالة التحقق. في الكود الحديث الأفضل تسيب <code>action</code> فاضي أو تهرّب <code>PHP_SELF</code> بـ <code>htmlspecialchars</code> لتجنب XSS.`),
             p(`<p>لاحظ إننا بنطبع رسائل الأخطاء بـ <code>htmlspecialchars</code> كمان، لأنها ممكن تحتوي على مدخلات. القاعدة: <b>أي إخراج في HTML لازم يكون مهرّب</b>.</p>`)
           ],
           [
@@ -832,7 +836,7 @@ echo $_COOKIE["theme"] ?? "light";
               ["Secure", "بتتبعت عبر HTTPS فقط"],
               ["SameSite", "تحكم إرسالها مع الطلبات من مواقع تانية"]
             ]),
-            c("info", "تفاصيل الفصل الأصلي", `الكوكي يُخزّن من السيرفر على جهاز المستخدم، والسيرفر يقدر يقرأ فقط الكوكيز اللي هو أضافها، والمتصفح لا يرسل الكوكيز التابعة لمواقع أخرى. <code>setcookie</code> يأخذ name وvalue، وthird optional argument expiration. الأصلي يشرح Session cookie وPersistent cookie، ويذكر إن تمرير name فقط يحذف cookie؛ النسخة الحديثة/الأكيدة هي قيمة فارغة أو expiration في الماضي + <b>نفس</b> <code>path</code>/<code>domain</code> التي ضُبطت عند إنشاء الكوكي.`),
+            c("info", "تفاصيل الفصل الأصلي", `الكوكي يُخزّن من السيرفر على جهاز المستخدم، والسيرفر يقدر يقرأ فقط الكوكيز اللي هو أضافها، والمتصفح لا يرسل الكوكيز التابعة لمواقع أخرى (Third-party cookies). <code>setcookie</code> يأخذ name وvalue، وthird optional argument expiration. الأصلي يشرح Session cookie وPersistent cookie، ويذكر إن تمرير name فقط يحذف cookie؛ النسخة الحديثة/الأكيدة هي قيمة فارغة أو expiration في الماضي + <b>نفس</b> <code>path</code>/<code>domain</code> التي ضُبطت عند إنشاء الكوكي. وخد بالك: لو المستخدم قافل الكوكيز أو مسحها، الكوكي مش هتتبعت أو هتختفي، فمتبنيش حالة أساسية عليها لوحدها واستخدم الجلسات/تخزين السيرفر للحالة المهمة.`),
             c("warn", "setcookie قبل أي إخراج", `لازم تستدعي <code>setcookie</code> قبل أي HTML أو مسافات، لأنها بتضيف Header. لو ظهر خطأ "headers already sent"، يبقى فيه إخراج قبلها.`),
             p(`<p>لحذف كوكي: <code>setcookie("theme", "", time() - 3600, "/");</code>. لكن تذكر إن المستخدم يقدر يعدّل الكوكيز، فمتعتمدش عليها في قرارات أمنية حساسة.</p>`)
           ],
